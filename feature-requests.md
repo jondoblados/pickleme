@@ -31,6 +31,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-018 | Roster image with avatar circles | Implemented (v0.12.0) | 2026-11-09 | 2026-11-09 |
 | FR-019 | Required cancellation reason, shown as a note from the organiser | Implemented (v0.13.0, live) | 2026-11-10 | 2026-11-10 |
 | FR-021 | Scheduled game visibility, court booking fees and game-day slot confirmation | Implemented (v0.14.0, live) | 2026-11-13 | 2026-11-13 |
+| FR-022 | Official NEA/MSS forecasts as a per-group weather source | Requested | 2026-12-01 | — |
 
 ## Details
 
@@ -241,3 +242,17 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   format), are visible only to organisers and admins, and are deleted 30 days after the game; SGD only for now.
 - **Details:** [feature-requests/FR-021-scheduled-games-fees.md](feature-requests/FR-021-scheduled-games-fees.md),
   [docs/fr021-plan.md](docs/fr021-plan.md), mockups in [docs/fr021-review/](docs/fr021-review/).
+
+### FR-022 — Official NEA/MSS forecasts as a per-group weather source
+- **Status:** Requested.
+- **Requested:** 2026-12-01 by Jon, after a 2026-11-17 game where Open-Meteo forecast drizzle throughout but the
+  venue was sunny. Builds on FR-017.
+- **Description:** Add NEA/Meteorological Service Singapore forecasts from data.gov.sg (2-hour, 24-hour and 4-day) as
+  a second weather source. Group admins choose Open-Meteo or NEA/MSS for their group; the game card shows only the
+  selected source and never blends them. The NEA card shows the forecast area, validity period, issue time and the
+  required attribution, with no hourly rain percentages or "Now" label.
+- **Decisions (2026-12-01):** toggle is per group, admin-only, and audit-logged; default stays Open-Meteo; Open-Meteo
+  is kept, not removed; the NEA area comes from the venue's postal code (OneMap → planning-area boundary → nearest
+  label as fallback), with an organiser override; the API key is stored as the Supabase secret `DATA_GOV_SG_API_KEY`.
+- **Open:** confirm the planning-area boundary source and its licence.
+- **Details:** [feature-requests/FR-022-nea-weather.md](feature-requests/FR-022-nea-weather.md).
