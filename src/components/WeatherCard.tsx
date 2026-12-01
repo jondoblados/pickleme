@@ -1,13 +1,16 @@
 // FR-017: forecast card on the game page. Reads the server-side cache only (get_game_weather);
 // opening a game never calls the weather provider. Any read error hides the card, so sign-ups,
 // withdrawals and the roster never depend on weather.
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { friendlyError } from '../lib/errors'
 import { fmtDay, fmtShortDay, fmtTime } from '../lib/time'
 import { buildWeatherView, conditionFor, type Summary, type WeatherResponse, type WeatherView } from '../lib/weather-core.js'
+import { isCloseCall, methodFor, rankAreas, type NeaArea } from '../lib/nea-areas.js'
+import { buildNeaView } from '../lib/nea-view.js'
+import { NeaWeatherPanel } from './NeaWeatherPanel'
 import { WeatherIcon } from './WeatherIcon'
-import { ConfirmButton, useToast } from './ui'
+import { ConfirmButton, Spinner, useToast } from './ui'
 
 const hourLabel = (ms: number, tz: string) => fmtTime(new Date(ms).toISOString(), tz).replace(':00', '')
 const pct = (v: number | null) => (v == null ? '–' : `${Math.round(v)}%`)
@@ -22,11 +25,29 @@ export function WeatherCard({ gameId, refreshKey }: { gameId: string; refreshKey
   }, [gameId])
 
   useEffect(() => { load() }, [load, refreshKey])
-  // The cache updates hourly; re-read every 10 minutes while the page is visible.
+  // Open-Meteo updates hourly and NEA every 15 minutes; re-read every 10 minutes while the page is visible.
   useEffect(() => {
     const t = window.setInterval(() => { if (document.visibilityState === 'visible') load() }, 600000)
     return () => window.clearInterval(t)
   }, [load])
+
+  // FR-022: NEA/MSS groups. Venue setup is shared with Open-Meteo; the area picker and forecast card are NEA-only.
+  const [editingArea, setEditingArea] = useState(false)
+  if (resp?.source === 'nea') {
+    const nv = buildNeaView(resp)
+    if (editing && resp.can_manage) {
+      return <VenueSetup gameId={gameId} location={resp.location ?? ''} current={resp.venue?.address ?? null}
+        onDone={() => { setEditing(false); load() }} onCancel={() => setEditing(false)} />
+    }
+    if (nv.kind === 'hidden') return null
+    if (nv.kind === 'setup') return <VenueSetup gameId={gameId} location={resp.location ?? ''} current={null} onDone={load} />
+    if ((nv.kind === 'area_setup' || editingArea) && resp.venue) {
+      return <AreaPicker gameId={gameId} location={resp.location ?? ''} venue={resp.venue}
+        onDone={() => { setEditingArea(false); load() }} onCancel={nv.kind === 'area_setup' ? undefined : () => setEditingArea(false)} />
+    }
+    if (nv.kind === 'area_setup') return null
+    return <NeaWeatherPanel view={nv} onEditArea={() => setEditingArea(true)} onEditVenue={() => setEditing(true)} />
+  }
 
   const view = buildWeatherView(resp)
   if (view.kind === 'hidden') return null
@@ -264,4 +285,74 @@ async function searchOneMap(q: string): Promise<Place[]> {
 }
 function titleCase(s: string) {
   return s.toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\bSingapore (\d{6})\b/i, 'Singapore $1').replace(/@ Cbp/g, '@ CBP')
+}
+
+/** FR-022: organisers and admins choose the NEA forecast area for a confirmed venue. NEA publishes
+ *  only a label point per area, so the nearest one is a suggestion to confirm or change. */
+export function AreaPicker({ gameId, location, venue, onDone, onCancel }: {
+  gameId: string; location: string
+  venue: { address: string; latitude: number; longitude: number; area?: string | null }
+  onDone: () => void; onCancel?: () => void
+}) {
+  const toast = useToast()
+  const radioName = useId()
+  const [areas, setAreas] = useState<NeaArea[] | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [choice, setChoice] = useState<string>(venue.area ?? '')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let live = true
+    api.listNeaAreas().then(a => { if (live) setAreas(a) }).catch(() => { if (live) setLoadError(true) })
+    return () => { live = false }
+  }, [])
+  const ranked = useMemo(() => areas ? rankAreas(areas, Number(venue.latitude), Number(venue.longitude)) : [],
+    [areas, venue.latitude, venue.longitude])
+  useEffect(() => { if (!choice && ranked.length) setChoice(ranked[0].name) }, [choice, ranked])
+  const top = ranked.slice(0, 3)
+  const inTop = top.some(r => r.name === choice)
+  async function save() {
+    if (!choice) return
+    setBusy(true)
+    try {
+      const method = methodFor(ranked, choice)
+      await api.setWeatherVenueArea(gameId, choice, method)
+      toast(`Forecast area set to ${choice}.`); onDone()
+    } catch (e) { toast(friendlyError(e), 'error') }
+    setBusy(false)
+  }
+  return (
+    <section className="card weather wx-setup" aria-labelledby="wx-area-title">
+      <h2 id="wx-area-title">NEA forecast area for “{location}”</h2>
+      <p className="small">Venue: <b>{venue.address}</b>{venue.area && <> · currently <b>{venue.area}</b></>}</p>
+      <p className="small muted">This group uses NEA/MSS forecasts, which are issued for 47 named areas. PickleMe suggests the area whose
+        NEA label point is nearest the venue. Label points mark where NEA draws the name, not the area’s edges, so check the
+        suggestion and pick another if the venue sits in a different area. It applies to every game here with the same location.</p>
+      {!areas && !loadError && <Spinner label="Loading forecast areas" />}
+      {loadError && <p className="small wx-warn">The list of forecast areas could not be loaded. Please try again later.</p>}
+      {areas && <>
+        <fieldset className="stack wx-fieldset" disabled={busy}>
+          <legend className="small"><b>Nearest areas</b></legend>
+          {top.map((r, i) => (
+            <label key={r.name} className="wx-result">
+              <input type="radio" name={radioName} checked={choice === r.name} onChange={() => setChoice(r.name)} />
+              <span>{r.name}{i === 0 && <span className="small muted"> · suggested</span>}
+                <span className="small muted wx-coords">Label point about {r.km.toFixed(1)} km from the venue</span></span>
+            </label>
+          ))}
+        </fieldset>
+        {isCloseCall(ranked) && <p className="small wx-note">The two nearest areas are a similar distance away. Choose the one the venue is actually in.</p>}
+        <label className="field">
+          <span className="small">Or choose any area</span>
+          <select value={choice} disabled={busy} onChange={e => setChoice(e.target.value)} aria-label="All NEA forecast areas">
+            {!inTop && !choice && <option value="">Choose an area</option>}
+            {[...areas].sort((a, b) => a.name.localeCompare(b.name)).map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
+          </select>
+        </label>
+      </>}
+      <div className="row wrap">
+        <button className="btn btn-primary" disabled={busy || !choice || choice === venue.area} onClick={save}>{busy ? 'Saving…' : 'Use this area'}</button>
+        {onCancel && <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
+      </div>
+    </section>
+  )
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const PRIVACY_CONTACT = 'jon@doblados.net'
-export const POLICY_UPDATED = '13 November 2026'
+export const POLICY_UPDATED = '1 December 2026'
 
 type Nav = (view: 'privacy' | 'faq') => void
 
@@ -111,8 +111,10 @@ export function PrivacyPolicy({ onNav }: { onNav: Nav }) {
         <li><b>Supabase</b> — sign-in, database, file storage for profile photos, and back-end services (hosted in Singapore).</li>
         <li><b>Resend</b> — delivers sign-in, confirmation and waitlist emails.</li>
         <li><b>GitHub Pages</b> — hosts the web app.</li>
-        <li><b>Open-Meteo</b> — weather forecasts for game venues. PickleMe's server sends it only the venue's map coordinates;
+        <li><b>Open-Meteo</b> — weather forecasts for game venues in groups that use it. PickleMe's server sends it only the venue's map coordinates;
           no names, emails or game details.</li>
+        <li><b>NEA / Meteorological Service Singapore, via data.gov.sg</b> — official Singapore forecasts for groups whose admin has chosen them.
+          PickleMe's server downloads the national forecast feeds and picks out the venue's area itself, so it sends no venue, names, emails or game details.</li>
         <li><b>OneMap</b> (Singapore Land Authority) — address search when an organiser sets up a venue's weather. It receives only the
           text the organiser types.</li>
         <li><b>Google Fonts</b> — supplies the fonts the app displays, so your browser connects to Google when you open PickleMe.</li>
@@ -252,12 +254,18 @@ export function Faq({ onNav }: { onNav: Nav }) {
         <p>Tap <b>Show past games</b> at the bottom of the Games tab to see games from the last 60 days.</p>
       </Q>
       <Q q="How does the weather forecast work?">
-        <p>For venues an organiser has set up, the game page shows a forecast from the day before the game: an overview of the whole game day,
-          then on the day itself an hourly view from one hour before the game until one hour after it ends. It updates every hour from
-          Open-Meteo for the area around the venue, so conditions at the court can differ. The forecast is for information only —
+        <p>For venues an organiser has set up, the game page shows a forecast from the day before the game. Each group's admin chooses the source.</p>
+        <p><b>Open-Meteo</b> (the default): an overview of the whole game day, then on the day itself an hourly view from one hour before the game
+          until one hour after it ends. It updates every hour for the area around the venue.</p>
+        <p><b>NEA / MSS official forecast</b>: the day before, Singapore's four-day outlook for the game date. On the game day, the 24-hour forecast
+          for the venue's region, plus NEA's two-hour forecast for the venue's area from two hours before the start. The two-hour forecast
+          is checked every 15 minutes. Where it doesn't cover the whole game, the card says so and shows the 24-hour forecast for the rest.</p>
+        <p>Both are area forecasts, not live conditions at the court, so the weather on site can differ. The forecast is for information only —
           any cancellation will come from your organiser.</p>
         <p>Organisers and admins: open a game and tap <b>Set up weather</b>, search for the venue's address and choose the right one.
-          Every game in your group with the same location then shows the forecast. If you change a game's location, set it up again for the new venue.</p>
+          Every game in your group with the same location then shows the forecast. If you change a game's location, set it up again for the new venue.
+          With the NEA source, also confirm the venue's forecast area: PickleMe suggests the nearest one and you can change it with <b>Change area</b>.</p>
+        <p>Admins: choose the source in <b>Weather forecast source</b> on the Members tab. You can switch back at any time.</p>
       </Q>
       <Q q="How do I share a game?">
         <p>On the game page use <b>Copy game link</b>, <b>Copy WhatsApp message</b> or <b>Open in WhatsApp</b>.

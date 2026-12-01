@@ -2,6 +2,30 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [0.15.0] — 2026-12-01 — FR-022 official NEA/MSS weather forecasts
+
+### Added
+- **Weather source per group.** Admins choose **Open-Meteo** (default) or **NEA / MSS official forecast** in
+  **Weather forecast source** on the Members tab, and can switch back at any time. Changes are recorded in the activity log.
+- **Forecast area per venue.** With the NEA source, organisers confirm the venue's NEA forecast area (one of 47). PickleMe
+  suggests the nearest area to the venue's coordinates; **Change area** overrides it. Each area maps to one of NEA's five
+  24-hour regions.
+- **NEA/MSS forecast card.** The day before the game: Singapore's four-day outlook for the game date. On the game day: the
+  two-hour forecast for the venue's area from two hours before the start, the 24-hour regional forecast for any part of the game
+  it doesn't cover, a lightning reminder for thundery forecasts, issued and checked times, and out-of-date warnings.
+  Attributed to NEA / Meteorological Service Singapore via data.gov.sg under the Singapore Open Data Licence.
+- **`weather-fetch-nea` edge function** fetching the two-hour (every 15 minutes), 24-hour (hourly) and four-day (every 6 hours)
+  feeds once for all groups, only while a game at a venue with an NEA area is in its forecast window. Scheduled by `pg_cron` job
+  `pickleme-weather-fetch-nea` (`8,23,38,53 * * * *`). Uses the `DATA_GOV_SG_API_KEY` secret.
+- Migration `20261113000019_nea_weather.sql` (`set_weather_source`, `set_weather_venue_area`, `list_nea_areas`;
+  `get_game_weather` returns `source` and dispatches to Open-Meteo or NEA). Tests `supabase/tests/nea_weather.sql`,
+  `tests/weather-fetch-nea.test.mjs`, `tests/nea-areas.test.mjs`, `tests/nea-view.test.mjs`; review harnesses
+  `tests/nea-settings.harness.html` and `tests/nea-card.harness.html`. Rollout file `supabase/rollout/fr022_enable_nea_schedule.sql`.
+
+### Changed
+- Privacy policy: NEA/MSS via data.gov.sg added as a service provider (receives no venue or personal details).
+- FAQ: how each weather source works and how to choose one.
+
 ## [0.14.0] — 2026-11-13 — FR-021 scheduled games and court booking fees
 
 The migration and the updated `send-promotions` function are live.

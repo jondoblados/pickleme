@@ -1,9 +1,12 @@
 import { supabase } from './supabase'
 import type { WeatherResponse } from './weather-core.js'
+import type { AreaMethod, NeaArea } from './nea-areas.js'
 import type { Cancellation, CancelReasonCode } from './cancel-reasons.js'
 export type { Cancellation, CancelReasonCode }
 
 export type Role = 'player' | 'organiser' | 'admin'
+/** FR-022: which forecast a group's game cards show. */
+export type WeatherSource = 'open_meteo' | 'nea'
 export type GameStatus = 'open' | 'closed' | 'cancelled'
 export type MyStatus = { status: 'playing' | 'waitlist' | null; position?: number }
 /** FR-021: when a game appears to players. Organisers and admins always see it. */
@@ -140,6 +143,17 @@ export const api = {
   saveWeatherVenue: (gameId: string, address: string, latitude: number, longitude: number) =>
     rpc<{ id: string; address: string }>('save_weather_venue', { p_game_id: gameId, p_address: address, p_latitude: latitude, p_longitude: longitude }),
   removeWeatherVenue: (gameId: string) => rpc<boolean>('remove_weather_venue', { p_game_id: gameId }),
+  /** FR-022: the group's weather source. Members can read it; only admins can change it. */
+  getWeatherSource: async (groupId: string): Promise<WeatherSource> => {
+    const { data, error } = await supabase.from('groups').select('weather_source').eq('id', groupId).single()
+    if (error) throw error
+    return (data as { weather_source: WeatherSource }).weather_source
+  },
+  setWeatherSource: (groupId: string, source: WeatherSource) =>
+    rpc<WeatherSource>('set_weather_source', { p_group_id: groupId, p_source: source }),
+  listNeaAreas: () => rpc<NeaArea[]>('list_nea_areas', {}),
+  setWeatherVenueArea: (gameId: string, area: string | null, method: AreaMethod | null) =>
+    rpc<{ area: string | null; method: AreaMethod | null }>('set_weather_venue_area', { p_game_id: gameId, p_area: area, p_method: method }),
   /** Admin-only; the Edge Function looks up the address server-side, so the browser never sees it. */
   resendVerification: async (groupId: string, userId: string) => {
     const { data, error } = await supabase.functions.invoke('admin-resend-verification',

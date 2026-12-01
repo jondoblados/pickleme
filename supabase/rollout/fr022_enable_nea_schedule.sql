@@ -1,0 +1,21 @@
+-- FR-022 rollout step: start the NEA/MSS forecast fetch. Run ONLY after:
+--   1. migration 20261113000019_nea_weather.sql is applied;
+--   2. the Supabase secret DATA_GOV_SG_API_KEY is set;
+--   3. the `weather-fetch-nea` Edge Function is deployed with verify_jwt = false;
+--   4. a venue with a game in its weather window has an NEA area, and a manual run has been checked:
+--        select private.kick_nea_weather_fetch();
+--        select feed, status, error, issued_at, valid_from, valid_to, completed_at
+--          from private.nea_fetches order by id desc limit 6;
+--      Expect three 'succeeded' rows (two_hr, twenty_four_hr, four_day). 'missing_api_key' or 'auth_401/403'
+--      means the secret is missing or wrong.
+--
+-- Runs every 15 minutes at :08, :23, :38 and :53. NEA issues the two-hour forecast around :06 and :36,
+-- so new forecasts are picked up within a few minutes. Each run claims only feeds whose slot is due
+-- (two-hour every 15 min, 24-hour hourly, four-day every 6 hours), and the kick returns without any
+-- HTTP call when no game at a venue with an NEA area is in its weather window.
+-- The FR-017 Open-Meteo job ('pickleme-weather-fetch') is unchanged and keeps running.
+select cron.schedule('pickleme-weather-fetch-nea', '8,23,38,53 * * * *', 'select private.kick_nea_weather_fetch()');
+
+-- Rollback (stops NEA fetching; groups set to NEA/MSS keep showing the last forecast as out of date.
+-- Switch them back with set_weather_source(group, 'open_meteo') to use Open-Meteo straight away):
+--   select cron.unschedule('pickleme-weather-fetch-nea');

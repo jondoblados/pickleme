@@ -8,6 +8,7 @@ export const activityLabels = Object.freeze({
   verification_resent: 'Resent confirmation email', pending_signup_dismissed: 'Dismissed unconfirmed sign-up',
   cancel_reason_updated: 'Edited cancellation note',
   weather_venue_set: 'Set weather venue', weather_venue_removed: 'Turned off weather venue',
+  weather_source_set: 'Changed weather source', weather_area_set: 'Set weather forecast area',
   fee_changed: 'Changed court fee', slot_confirmed: 'Confirmed slot'
 })
 export function activityLabel(action) { return activityLabels[action] ?? action }
