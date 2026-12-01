@@ -12,6 +12,18 @@ export interface WeatherResponse {
   active_from?: string; active_until?: string; last_attempt_at?: string | null; last_attempt_failed?: boolean
   forecast?: null | { provider: string; fetched_at: string; grid: { latitude: number; longitude: number }
     hours: WeatherHour[]; day: null | { date: string; code: number | null; tmax: number | null; tmin: number | null; pop_max: number | null; rain_sum: number | null } }
+    | NeaForecast
+}
+/** FR-022: forecast block returned when the group's source is 'nea'. */
+export interface NeaForecast {
+  provider: 'NEA/MSS'
+  two_hour: null | { area: string; forecast: string; valid_from: string; valid_to: string; valid_text: string
+    issued_at: string; fetched_at: string; covers_from: string; covers_to: string; covers_whole_game: boolean }
+  twenty_four_hour: null | { forecast: string; temp_low: number; temp_high: number; humidity_low: number; humidity_high: number
+    wind: unknown; valid_from: string; valid_to: string; issued_at: string; fetched_at: string; region: string | null
+    periods: { from: string; to: string; text: string; forecast: string | null }[] }
+  four_day: null | { date: string; forecast: string; summary: string | null; temp_low: number; temp_high: number
+    wind: unknown; issued_at: string; fetched_at: string }
 }
 export interface Interval { start: number; end: number; temp: number | null; code: number | null; day: 0 | 1; wind: number | null; pop: number | null; rain: number | null }
 export interface Slot extends Interval { inGame: boolean; isNow: boolean }

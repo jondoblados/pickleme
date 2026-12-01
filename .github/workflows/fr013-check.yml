@@ -99,7 +99,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node --test tests/activity-log.test.mjs tests/roster-image.test.mjs tests/otp.test.mjs tests/avatar.test.mjs tests/weather.test.mjs tests/cancel-reasons.test.mjs tests/fees.test.mjs tests/weather-fetch-nea.test.mjs tests/nea-areas.test.mjs
+      - run: node --test tests/activity-log.test.mjs tests/roster-image.test.mjs tests/otp.test.mjs tests/avatar.test.mjs tests/weather.test.mjs tests/cancel-reasons.test.mjs tests/fees.test.mjs tests/weather-fetch-nea.test.mjs tests/nea-areas.test.mjs tests/nea-view.test.mjs
       - run: npm run build
   browser:
     # Playwright 1.56 cannot install Chromium on ubuntu-latest (26.04); pin until Playwright is upgraded.

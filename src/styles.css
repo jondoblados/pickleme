@@ -374,3 +374,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 /* FR-022: weather source and NEA area choices */
 .wx-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .wx-fieldset legend { padding: 0; margin-bottom: 4px; }
+/* FR-022: NEA/MSS forecast card */
+.wx-two { border: 2px solid var(--court-3); background: #f3f8f4; border-radius: var(--radius-sm); padding: .7rem .8rem; display: flex; flex-direction: column; gap: .45rem; }
+.wx-two-label { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--court-2); margin: 0; }
+.wx-cover { margin: 0; }
+.wx-periods { display: flex; flex-direction: column; gap: .4rem; }
+.wx-period-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.wx-period-list li { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .45rem .6rem; }

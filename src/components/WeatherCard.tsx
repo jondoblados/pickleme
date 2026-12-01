@@ -7,6 +7,8 @@ import { friendlyError } from '../lib/errors'
 import { fmtDay, fmtShortDay, fmtTime } from '../lib/time'
 import { buildWeatherView, conditionFor, type Summary, type WeatherResponse, type WeatherView } from '../lib/weather-core.js'
 import { isCloseCall, methodFor, rankAreas, type NeaArea } from '../lib/nea-areas.js'
+import { buildNeaView } from '../lib/nea-view.js'
+import { NeaWeatherPanel } from './NeaWeatherPanel'
 import { WeatherIcon } from './WeatherIcon'
 import { ConfirmButton, Spinner, useToast } from './ui'
 
@@ -23,35 +25,28 @@ export function WeatherCard({ gameId, refreshKey }: { gameId: string; refreshKey
   }, [gameId])
 
   useEffect(() => { load() }, [load, refreshKey])
-  // The cache updates hourly; re-read every 10 minutes while the page is visible.
+  // Open-Meteo updates hourly and NEA every 15 minutes; re-read every 10 minutes while the page is visible.
   useEffect(() => {
     const t = window.setInterval(() => { if (document.visibilityState === 'visible') load() }, 600000)
     return () => window.clearInterval(t)
   }, [load])
 
-  // FR-022: NEA/MSS groups. Venue setup is shared with Open-Meteo; the NEA forecast card itself comes in
-  // the card rewrite, so until then a configured NEA venue shows only its area, to organisers.
+  // FR-022: NEA/MSS groups. Venue setup is shared with Open-Meteo; the area picker and forecast card are NEA-only.
   const [editingArea, setEditingArea] = useState(false)
-  if (resp?.source === 'nea' && (resp.state === 'area_not_set' || resp.state === 'configured' || resp.state === 'cancelled')) {
-    if (!resp.can_manage || !resp.venue) return null
-    if (editing) {
-      return <VenueSetup gameId={gameId} location={resp.location ?? ''} current={resp.venue.address}
+  if (resp?.source === 'nea') {
+    const nv = buildNeaView(resp)
+    if (editing && resp.can_manage) {
+      return <VenueSetup gameId={gameId} location={resp.location ?? ''} current={resp.venue?.address ?? null}
         onDone={() => { setEditing(false); load() }} onCancel={() => setEditing(false)} />
     }
-    if (resp.state === 'area_not_set' || editingArea) {
+    if (nv.kind === 'hidden') return null
+    if (nv.kind === 'setup') return <VenueSetup gameId={gameId} location={resp.location ?? ''} current={null} onDone={load} />
+    if ((nv.kind === 'area_setup' || editingArea) && resp.venue) {
       return <AreaPicker gameId={gameId} location={resp.location ?? ''} venue={resp.venue}
-        onDone={() => { setEditingArea(false); load() }} onCancel={resp.state === 'area_not_set' ? undefined : () => setEditingArea(false)} />
+        onDone={() => { setEditingArea(false); load() }} onCancel={nv.kind === 'area_setup' ? undefined : () => setEditingArea(false)} />
     }
-    return (
-      <section className="card weather wx-compact" aria-label="Weather">
-        <WeatherIcon kind="partly" size={28} />
-        <p className="small">NEA/MSS forecast area for this venue: <b>{resp.venue.area}</b>
-          {resp.venue.area_method === 'override' ? ' (chosen by an organiser)' : resp.venue.area_method === 'nearest' ? ' (nearest area)' : ''}.
-          {' '}Only organisers see this until the NEA forecast card is released.</p>
-        <span className="small"><button className="link wx-edit" onClick={() => setEditingArea(true)}>Change area</button>
-          {' · '}<button className="link wx-edit" onClick={() => setEditing(true)}>Change venue</button></span>
-      </section>
-    )
+    if (nv.kind === 'area_setup') return null
+    return <NeaWeatherPanel view={nv} onEditArea={() => setEditingArea(true)} onEditVenue={() => setEditing(true)} />
   }
 
   const view = buildWeatherView(resp)
