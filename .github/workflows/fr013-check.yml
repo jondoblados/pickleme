@@ -86,6 +86,10 @@ jobs:
           done
       - name: FR-021 scheduled games and fees
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/scheduled_games_fees.sql
+      - name: FR-017 game weather (Open-Meteo regression)
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/game_weather.sql
+      - name: FR-022 NEA/MSS weather
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/nea_weather.sql
   build:
     runs-on: ubuntu-latest
     steps:
