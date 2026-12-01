@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { APP_URL } from '../lib/supabase'
-import { api, isOrganiser, type GameLinkJoin, type Invite, type Me, type Member, type PendingSignup, type Role } from '../lib/api'
+import { api, isOrganiser, type GameLinkJoin, type Invite, type Me, type Member, type PendingSignup, type Role, type WeatherSource } from '../lib/api'
 import { friendlyError } from '../lib/errors'
 import { copyText } from '../lib/clipboard'
 import { ConfirmButton, Notice, Spinner, useToast } from '../components/ui'
@@ -50,6 +50,7 @@ export function Members({ group, userId, onGroupChanged }: { group: Me['groups']
       {error && <Notice tone="error">{error}</Notice>}
 
       {admin && <GroupNameCard group={group} onSaved={onGroupChanged} />}
+      {admin && <WeatherSourceCard groupId={group.id} />}
 
       {organiser && (
         <div className="card stack">
@@ -231,6 +232,70 @@ function GroupNameCard({ group, onSaved }: { group: Me['groups'][number]; onSave
       <div className="row wrap">
         <button className="btn btn-primary" type="submit" disabled={busy || unchanged}>{busy ? 'Saving…' : 'Save name'}</button>
         {!unchanged && <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => { setName(group.name); setError(null) }}>Cancel</button>}
+      </div>
+    </form>
+  )
+}
+
+const SOURCES: { value: WeatherSource; label: string; help: string }[] = [
+  { value: 'open_meteo', label: 'Open-Meteo hourly forecast',
+    help: 'Hour-by-hour temperature, rain chance and wind for the venue’s coordinates, from a global weather model.' },
+  { value: 'nea', label: 'NEA/MSS official forecast',
+    help: 'Singapore’s official two-hour area forecast on game day, plus the 24-hour and four-day outlooks. No hourly rain chances.' },
+]
+
+/** FR-022: admins choose which forecast this group's game cards show. Changes are written to the activity log. */
+export function WeatherSourceCard({ groupId }: { groupId: string }) {
+  const toast = useToast()
+  const [saved, setSaved] = useState<WeatherSource | null>(null)
+  const [choice, setChoice] = useState<WeatherSource | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    let live = true
+    api.getWeatherSource(groupId)
+      .then(v => { if (live) { setSaved(v); setChoice(v) } })
+      .catch(e => { if (live) setError(friendlyError(e)) })
+    return () => { live = false }
+  }, [groupId])
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!choice || choice === saved) return
+    setBusy(true); setError(null)
+    try {
+      const v = await api.setWeatherSource(groupId, choice)
+      setSaved(v); setChoice(v)
+      toast(v === 'nea' ? 'Game cards now show the NEA/MSS forecast.' : 'Game cards now show the Open-Meteo forecast.')
+    } catch (err) { setError(friendlyError(err)) }
+    setBusy(false)
+  }
+  return (
+    <form className="card stack" onSubmit={submit} aria-labelledby="wx-source-title">
+      <h2 id="wx-source-title">Weather forecast source</h2>
+      <p className="small muted">Admins only. Every game card in this group shows the source you choose; the two are never mixed.
+        Both keep updating, so switching takes effect straight away. Each change is recorded in the activity log.</p>
+      {saved === null && !error && <Spinner label="Loading weather source" />}
+      {saved !== null && (
+        <fieldset className="stack wx-fieldset" disabled={busy}>
+          <legend className="sr-only">Weather forecast source</legend>
+          {SOURCES.map(o => (
+            <label key={o.value} className="wx-result">
+              <input type="radio" name="wx-source" value={o.value} checked={choice === o.value} onChange={() => setChoice(o.value)} />
+              <span><b>{o.label}</b>{saved === o.value && <span className="small muted"> · current</span>}
+                <span className="small muted wx-coords">{o.help}</span></span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {choice === 'nea' && saved !== 'nea' && (
+        <Notice>Each venue needs an NEA forecast area. Organisers are asked to choose one on the game page; until then, that venue’s card
+          shows the area picker to organisers and nothing to players.</Notice>
+      )}
+      {error && <Notice tone="error">{error}</Notice>}
+      <div className="row wrap">
+        <button className="btn btn-primary" type="submit" disabled={busy || !choice || choice === saved}>{busy ? 'Saving…' : 'Save source'}</button>
+        {choice !== saved && saved !== null &&
+          <button className="btn btn-ghost" type="button" disabled={busy} onClick={() => { setChoice(saved); setError(null) }}>Cancel</button>}
       </div>
     </form>
   )

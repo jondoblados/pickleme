@@ -1,8 +1,13 @@
 export interface WeatherHour { t: string; temp: number | null; code: number | null; pop: number | null; rain: number | null; wind: number | null; day: number | null }
 export interface WeatherResponse {
-  state: 'no_location' | 'not_configured' | 'configured' | 'cancelled'
+  /** FR-022: the group's selected source. Missing on responses from before FR-022. */
+  source?: 'open_meteo' | 'nea'
+  /** 'area_not_set' is NEA only: the venue is confirmed but has no NEA forecast area yet. */
+  state: 'no_location' | 'not_configured' | 'configured' | 'cancelled' | 'area_not_set'
   can_manage: boolean; now: string; timezone?: string; location?: string
-  venue?: { address: string; latitude: number; longitude: number }
+  venue?: { address: string; latitude: number; longitude: number
+    /** FR-022, NEA only. */
+    area?: string | null; area_method?: 'boundary' | 'nearest' | 'override' | null }
   game?: { starts_at: string; ends_at: string; date: string; day_start: string }
   active_from?: string; active_until?: string; last_attempt_at?: string | null; last_attempt_failed?: boolean
   forecast?: null | { provider: string; fetched_at: string; grid: { latitude: number; longitude: number }
