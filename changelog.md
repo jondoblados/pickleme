@@ -2,6 +2,16 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — Fix: group rename entries in the activity log
+
+Database change, live in production (2026-12-10).
+
+### Fixed
+- **Group rename entries showed no names.** `rename_group` logged `{from, to}` while the activity log read
+  `{old_name, new_name}`. Renames now log `{old_name, new_name}`, and the activity log shows them as a **group_name** change
+  (before and after), including earlier entries logged the old way. No stored events changed.
+- Migration `20261210000022_rename_group_log.sql`; tests `supabase/tests/rename_group.sql` (16/16 pass).
+
 ## [Unreleased] — FR-001 create group (multiple groups, phase 2)
 
 Database change, live in production (2026-12-10). No visible change in the app until the form ships (phase 7).
