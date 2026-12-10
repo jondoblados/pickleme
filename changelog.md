@@ -2,6 +2,27 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-023 Platform console (multiple groups, phase 7)
+
+Database and app change. Group admins and players see no change apart from the privacy policy and FAQ wording.
+Migration applied to production on 2026-12-11. Two unused pending-admin entries for SCB Pickleball Club (both emails
+already had accounts) were removed from `private.bootstrap_admins` the same day, so SCB doesn't show a pending first admin.
+
+### Added
+- **Platform console** for platform admins (`?view=platform`), opened from **Open platform console** on Profile. Lists every
+  group with admins, pending first admin, member and upcoming-game counts, created date, last activity and your own role.
+- **Any group's Activity log from the console**, including groups you're not in. Read-only and recorded as
+  **Platform admin viewed log** unless you administer the group. Groups you belong to also get **Switch to this group**.
+- Migration `20261211000024_platform_groups.sql`: `public.list_platform_groups()`, platform admins only, oversight
+  metadata only, writes nothing. Tests `supabase/tests/platform_groups.sql` (18/18), added to the FR-013 workflow.
+- Helpers in `src/lib/platform-console.js`; tests `tests/platform-console.test.mjs` (6/6, 98 unit tests in total).
+
+### Changed
+- The Profile **Platform admin** card has **Open platform console** and **Create a group**.
+- Switching group in the header keeps platform admins on the console.
+- Privacy policy (updated 11 December 2026) and FAQ: the operator sees a list of all groups with member counts, admins'
+  names and upcoming games, but not emails.
+
 ## [Unreleased] — FR-002 remember This group / All my groups
 
 App change only; no database change.

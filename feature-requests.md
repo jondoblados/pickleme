@@ -12,8 +12,8 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | ID | Feature | Status | Requested | Implemented |
 |---|---|---|---|---|
 | FR-001 | Create group | Implemented (form #20) | 2026-10-19 | — |
-| FR-002 | Group switcher | Done (#18, #19) | 2026-10-19 | — |
-| FR-003 | Group-aware invites and game links | In review | 2026-10-19 | — |
+| FR-002 | Group switcher | Done (#18, #19, #23) | 2026-10-19 | — |
+| FR-003 | Group-aware invites and game links | Implemented (#22) | 2026-10-19 | — |
 | FR-004 | Promotion emails | Implemented (v0.2.0, live) | 2026-10-19 | 2026-10-19 |
 | FR-005 | Sign-in CAPTCHA | Requested | 2026-10-19 | — |
 | FR-006 | Join group and game from a shared game link | Implemented (v0.3.0) | 2026-10-23 | 2026-10-23 |
@@ -32,7 +32,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-019 | Required cancellation reason, shown as a note from the organiser | Implemented (v0.13.0, live) | 2026-11-10 | 2026-11-10 |
 | FR-021 | Scheduled game visibility, court booking fees and game-day slot confirmation | Implemented (v0.14.0, live) | 2026-11-13 | 2026-11-13 |
 | FR-022 | Official NEA/MSS forecasts as a per-group weather source | Requested | 2026-12-01 | — |
-| FR-023 | Platform admin role for overseeing all groups | In progress (phase 1 live) | 2026-12-10 | — |
+| FR-023 | Platform admin role for overseeing all groups | Implemented (phases 1–7) | 2026-12-10 | — |
 
 ## Details
 
@@ -73,7 +73,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   saved, the default above applies.
 
 ### FR-003 — Group-aware invites and game links
-- **Status:** In review (multiple groups, phase 6). App-only; no database change.
+- **Status:** Implemented (#22, merged 2026-12-11; multiple groups, phase 6). App-only; no database change.
 - **Implementation:** Redeeming an invite now selects that group and shows its games (This group), with a toast naming it.
   Opening a game link from another of your groups switches to it (from phase 3) and now says so once: "Now showing
   <group>, this game's group." Joining a game from a group you weren't in selects that group and the toast names it,
@@ -310,7 +310,16 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   4. FR-002 UI: header switcher and "My games" — **done** (#19).
   4a. FR-001 UI: Create group form — **done** (#20).
   5. FR-013 update: per-group log access for group and platform admins — **done** (#21; migration applied 2026-12-10).
-  6. FR-003: group-aware game links — in review.
-  7. Platform console.
+  6. FR-003: group-aware game links — **done** (#22).
+  7. Platform console — **done** (migration `20261211000024_platform_groups.sql`, applied to production 2026-12-11).
+- **Platform console (phase 7, live 2026-12-11):** platform admins get **Open platform console** on their Profile (and on the
+  empty signed-in screen), at `?view=platform`. It lists every group, members or not, sorted by name, with the admins'
+  display names (or "First admin pending sign-up" / "No admin"), member and upcoming-game counts, created date and last
+  activity (platform admin visits don't count), plus the platform admin's own role. Search appears with more than four
+  groups. Each group opens its Activity log at `?view=platform&group=<id>`: read-only and recorded as
+  **Platform admin viewed log** unless the platform admin is that group's admin (phase 5 rules, unchanged). Groups the
+  platform admin belongs to also get **Switch to this group**. New `public.list_platform_groups()` returns only this
+  metadata (no emails, rosters or log entries), refuses everyone without the platform role, and writes nothing to any log.
+  The header group picker still lists only groups you belong to. Privacy policy and FAQ mention the group list.
 - **Notes:** Before rollout beyond the first group: FR-005 (sign-in CAPTCHA), cross-group isolation tests in every phase,
   and the privacy policy and FAQ updates.

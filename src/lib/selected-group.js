@@ -42,6 +42,8 @@ export function routeAfterSwitch(route, newGroup, platformAdmin = false) {
   if (name === 'members' || name === 'profile' || name === 'privacy' || name === 'faq') return route
   // FR-013 phase 5: platform admins can read any group's log, so they stay on it too.
   if (name === 'activity' && (newGroup?.role === 'admin' || (platformAdmin === true && newGroup))) return route
+  // Phase 7: the platform console doesn't depend on the selected group.
+  if ((name === 'platform' || name === 'platform-log') && platformAdmin === true) return route
   return { name: 'home' }
 }
 
