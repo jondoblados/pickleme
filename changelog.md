@@ -15,7 +15,7 @@ App-only change; no migration.
 - **WhatsApp game message and roster caption** include a `Group: <name>` line after the title.
 - Helpers `linkSwitchNotice`, `inviteWelcome`, `joinedFromLinkMessage` in `src/lib/selected-group.js` with tests.
 
-## [Released 2026-12-10, #21] — FR-013 Activity log for platform admins (multiple groups, phase 5)
+## [Unreleased] — FR-013 Activity log for platform admins (multiple groups, phase 5)
 
 Database and app change. Group admins see no change apart from the new **Platform admin viewed log** entries.
 
