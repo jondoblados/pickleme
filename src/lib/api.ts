@@ -1,3 +1,4 @@
+import type { PlatformGroup } from './platform-console.js'
 import { supabase } from './supabase'
 import type { WeatherResponse } from './weather-core.js'
 import type { AreaMethod, NeaArea } from './nea-areas.js'
@@ -123,6 +124,8 @@ export const api = {
   /** FR-001: platform admins only. With no adminEmail, the caller becomes the group's admin. */
   createGroup: (g: { name: string; timezone: string; capacity: number; adminEmail: string | null }) =>
     rpc<CreatedGroup>('create_group', { p_name: g.name, p_timezone: g.timezone, p_default_capacity: g.capacity, p_admin_email: g.adminEmail }),
+  /** FR-023 phase 7: every group, for the platform console. Platform admins only; oversight metadata, no emails. */
+  listPlatformGroups: () => rpc<PlatformGroup[]>('list_platform_groups', {}),
   renameGroup: (groupId: string, name: string) => rpc<{ id: string; name: string; changed: boolean }>('rename_group', { p_group_id: groupId, p_name: name }),
   deleteGame: (id: string) => rpc<{ deleted: boolean; title: string }>('delete_game', { p_game_id: id }),
   /** FR-019: cancelling always needs a reason; setStatus only opens and closes registration. */

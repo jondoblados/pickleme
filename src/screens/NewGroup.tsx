@@ -113,8 +113,9 @@ export function NewGroup({ existingNames, onOpenGroup, onDone }: {
 }
 
 /** Shown on the Profile page to platform admins only. */
-export function PlatformAdminCard({ onCreate }: { onCreate: () => void }) {
+export function PlatformAdminCard({ onCreate, onConsole }: { onCreate: () => void; onConsole: () => void }) {
   return <div className="card stack platform-card"><h2>Platform admin</h2>
-    <p className="small muted">You can create groups and choose each group's first admin.</p>
-    <button className="btn" onClick={onCreate}>Create a group</button></div>
+    <p className="small muted">See every group, open any group's Activity log, and create groups with their first admin.</p>
+    <div className="row wrap"><button className="btn btn-primary" onClick={onConsole}>Open platform console</button>
+      <button className="btn" onClick={onCreate}>Create a group</button></div></div>
 }

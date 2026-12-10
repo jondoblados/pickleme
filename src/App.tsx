@@ -17,6 +17,7 @@ import { GameForm } from './screens/GameForm'
 import { Members } from './screens/Members'
 import { ActivityLog } from './screens/ActivityLog'
 import { NewGroup, PlatformAdminCard } from './screens/NewGroup'
+import { PlatformConsole, PlatformGroupLog } from './screens/PlatformConsole'
 import { Wordmark } from './components/Wordmark'
 import { Faq, Footer, PrivacyPolicy } from './screens/InfoPages'
 function readHashError(): string | null {
@@ -176,12 +177,20 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
   } else if (route.name === 'new-group' && platformAdmin) {
     body = <NewGroup existingNames={me.groups.map(g => g.name)} onDone={() => go({ name: 'profile' })}
       onOpenGroup={async g => { await loadMe(); selectGroup(g.id); setGamesScope('group'); toast(`${g.name} is ready. You're its admin.`); go({ name: 'members' }) }} />
+  } else if ((route.name === 'platform' || route.name === 'platform-log') && platformAdmin === null) {
+    body = <div className="center"><Spinner /></div>
+  } else if (route.name === 'platform' || route.name === 'platform-log') {
+    // Phase 7: the server checks the platform role again for every call.
+    body = !platformAdmin ? <Notice tone="error">Only platform admins can open the platform console.</Notice>
+      : route.name === 'platform' ? <PlatformConsole go={go} onOpenGroup={id => { selectGroup(id); setGamesScope('group'); go({ name: 'home' }) }} />
+      : <PlatformGroupLog key={route.groupId} groupId={route.groupId} go={go} />
   } else if (route.name === 'game') {
     body = <GameFeatures key={route.gameId} gameId={route.gameId} userId={session.user.id} go={go} onJoined={async groupId => { justJoined.current = groupId; await loadMe() }} />
   } else if (!group) {
     body = <div className="empty"><h1 className="display">You're signed in</h1>
       <p>Open a shared game link to join a group and game, or ask your organiser for a group invite.</p>
-      {platformAdmin && <button className="btn btn-primary" onClick={() => go({ name: 'new-group' })}>Create a group</button>}</div>
+      {platformAdmin && <div className="row wrap"><button className="btn btn-primary" onClick={() => go({ name: 'platform' })}>Open platform console</button>
+        <button className="btn" onClick={() => go({ name: 'new-group' })}>Create a group</button></div>}</div>
   } else if (route.name === 'activity') body = <ActivityLog key={group.id} group={group} platformView={isPlatformLogView(group, platformAdmin)} />
   else if (route.name === 'new-game' && organiser) body = <GameForm group={group} go={go} />
   else if (route.name === 'edit-game' && organiser) body = <GameForm group={group} gameId={route.gameId} go={go} />
@@ -189,7 +198,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
   else if (route.name === 'profile') body = <section className="stack"><h1 className="display">Your profile</h1>
     <ProfilePhoto userId={me.user_id} name={me.display_name} path={me.avatar_path ?? null} onChanged={loadMe} />
     <ProfileForm initial={me.display_name ?? ''} email={session.user.email ?? ''} submitLabel="Save name" onSaved={async () => { await loadMe(); toast('Name updated.') }} />
-    {platformAdmin && <PlatformAdminCard onCreate={() => go({ name: 'new-group' })} />}
+    {platformAdmin && <PlatformAdminCard onCreate={() => go({ name: 'new-group' })} onConsole={() => go({ name: 'platform' })} />}
     <button className="btn btn-ghost" onClick={signOut}>Sign out</button></section>
   else body = <Home key={group.id} group={group} groupCount={me.groups.length}
     scope={gamesScope ?? defaultGamesScope(me.groups.length)} onScope={setGamesScope} go={go} />
