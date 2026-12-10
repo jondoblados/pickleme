@@ -1,7 +1,7 @@
 export type Route =
   | { name: 'home' } | { name: 'game'; gameId: string } | { name: 'new-game' }
   | { name: 'edit-game'; gameId: string } | { name: 'members' } | { name: 'activity' }
-  | { name: 'profile' } | { name: 'privacy' } | { name: 'faq' }
+  | { name: 'profile' } | { name: 'privacy' } | { name: 'faq' } | { name: 'new-group' }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const TOKEN = /^[0-9a-f]{20,80}$/i
 export const isUuid = (s: string | null | undefined): s is string => !!s && UUID.test(s)
@@ -9,6 +9,7 @@ export const isInviteToken = (s: string | null | undefined): s is string => !!s 
 export function parseRoute(search: string): Route {
   const q = new URLSearchParams(search), game = q.get('game'), view = q.get('view')
   if (view === 'new') return { name: 'new-game' }
+  if (view === 'new-group') return { name: 'new-group' }
   if (view === 'edit' && isUuid(game)) return { name: 'edit-game', gameId: game }
   if (view === 'members' || view === 'activity' || view === 'profile' || view === 'privacy' || view === 'faq') return { name: view }
   if (isUuid(game)) return { name: 'game', gameId: game }
@@ -25,6 +26,7 @@ export function routeToSearch(r: Route): string {
     case 'profile': return '?view=profile'
     case 'privacy': return '?view=privacy'
     case 'faq': return '?view=faq'
+    case 'new-group': return '?view=new-group'
   }
 }
 export const isInfoView = (search: string) => ['privacy', 'faq'].includes(new URLSearchParams(search).get('view') ?? '')
@@ -38,6 +40,6 @@ export function safeNext(search: string): string {
   const game = q.get('game'), invite = q.get('invite'), view = q.get('view')
   if (isUuid(game)) out.set('game', game)
   if (isInviteToken(invite)) out.set('invite', invite)
-  if (view && ['new', 'edit', 'members', 'activity', 'profile'].includes(view)) out.set('view', view)
+  if (view && ['new', 'edit', 'members', 'activity', 'profile', 'new-group'].includes(view)) out.set('view', view)
   const s = out.toString(); return s ? `?${s}` : ''
 }

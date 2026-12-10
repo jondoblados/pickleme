@@ -2,6 +2,19 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-001 Create group form (multiple groups)
+
+App change only; uses the `create_group` function that is already live. Only platform admins see it.
+
+### Added
+- **Create a group** for platform admins, from a card on the Profile page (or the empty "You're signed in" screen).
+  The form takes the group name, timezone, default player limit and first admin (Me, or Someone else by email), checks
+  them before sending, and shows the server's errors (for example a duplicate name) next to the field.
+- Choosing **Me** opens the new group on Members & invites so you can invite people. For **Someone else** it confirms who
+  the admin is, or that a new email becomes admin at first sign-in (masked; no email is sent).
+- Route `?view=new-group`; helpers in `src/lib/new-group.js`; tests `tests/new-group.test.mjs` (8/8 pass, 88 unit tests in
+  total); review harness `tests/new-group.harness.html`.
+
 ## [Unreleased] — FR-002 group switcher and My games (multiple groups, phase 4)
 
 App change only; no database change. Members of one group see no change.

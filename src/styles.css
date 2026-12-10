@@ -392,3 +392,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .wx-periods { display: flex; flex-direction: column; gap: .4rem; }
 .wx-period-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .wx-period-list li { display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .45rem .6rem; }
+
+/* FR-001: Create group form */
+.narrow-form { max-width: 34rem; }
+.field-error { color: #7d1a14; font-weight: 600 !important; }
+.field [aria-invalid="true"] { border-color: #b3261e; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; }
+.platform-card h2 { margin: 0; }
