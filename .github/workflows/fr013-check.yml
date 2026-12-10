@@ -100,6 +100,8 @@ jobs:
         run: psql -X -f supabase/tests/platform_log_access.sql 2>&1 | tee /tmp/fr013p5.log; grep -q 'passed=21 failed=0' /tmp/fr013p5.log
       - name: FR-023 phase 7 platform console groups
         run: psql -X -f supabase/tests/platform_groups.sql 2>&1 | tee /tmp/fr023p7.log; grep -q 'passed=18 failed=0' /tmp/fr023p7.log
+      - name: Private schema row-level security
+        run: psql -X -f supabase/tests/private_rls.sql 2>&1 | tee /tmp/rls.log; grep -q 'passed=13 failed=0' /tmp/rls.log
   build:
     runs-on: ubuntu-latest
     steps:

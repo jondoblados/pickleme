@@ -2,6 +2,18 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — Row-level security on private tables
+
+Database-only hardening. No change for players, organisers or admins. Applied to production on 2026-12-11.
+
+### Security
+- Migration `20261211000025_private_rls.sql` turns on row-level security for the seven `private` tables that had it off:
+  `bootstrap_admins`, `invite_tokens`, `nea_areas`, `nea_fetches`, `pending_signup_dismissals`, `verification_resends`
+  and `weather_fetches`. No policies are added and RLS is not forced, so the app's security-definer functions and the
+  scheduled jobs (which run as the table owner) work as before, while any direct access by app roles is denied.
+- Tests `supabase/tests/private_rls.sql` (13/13): RLS on for every private table, no policies or app-role grants, and real
+  invite, pending sign-up, NEA area, weather and platform console calls still working. Added to the FR-013 workflow.
+
 ## [Unreleased] — FR-023 Platform console (multiple groups, phase 7)
 
 Database and app change. Group admins and players see no change apart from the privacy policy and FAQ wording.
