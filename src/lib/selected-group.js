@@ -31,3 +31,23 @@ export function groupForRoute(groups, selected, gameGroupId) {
 export function gamesInGroup(games, groupId) {
   return Array.isArray(games) && groupId ? games.filter(g => g.group_id === groupId) : []
 }
+
+/**
+ * FR-002 phase 4: where to go after switching group in the header. Pages that belong to one game go back to
+ * the Games list; Members stays; the Activity log stays only if you are an admin of the new group.
+ * Profile and the info pages are not group pages, so they stay.
+ */
+export function routeAfterSwitch(route, newGroup) {
+  const name = route?.name
+  if (name === 'members' || name === 'profile' || name === 'privacy' || name === 'faq') return route
+  if (name === 'activity' && newGroup?.role === 'admin') return route
+  return { name: 'home' }
+}
+
+/** Games-list scope: 'group' (selected group) or 'all' (My games, every group). Only 'all' when in several groups. */
+export function gamesForScope(games, scope, groupId, groupCount) {
+  return scope === 'all' && groupCount > 1 ? (Array.isArray(games) ? games : []) : gamesInGroup(games, groupId)
+}
+
+/** My games ('all') is the default for members of several groups; everyone else sees their one group. */
+export function defaultGamesScope(groupCount) { return groupCount > 1 ? 'all' : 'group' }

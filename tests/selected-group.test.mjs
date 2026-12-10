@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, SELECTED_GROUP_PREFIX }
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, SELECTED_GROUP_PREFIX }
   from '../src/lib/selected-group.js'
 
 const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Alpha', role: 'player' }
@@ -41,4 +41,25 @@ test('games list shows only the selected group', () => {
   assert.deepEqual(gamesInGroup(games, C), [])
   assert.deepEqual(gamesInGroup(null, A.id), [])
   assert.deepEqual(gamesInGroup(games, null), [])
+})
+test('switching group: game pages go to Games, Members stays, Activity log stays only for admins', () => {
+  const home = { name: 'home' }
+  for (const r of [{ name: 'home' }, { name: 'game', gameId: 'x' }, { name: 'edit-game', gameId: 'x' }, { name: 'new-game' }])
+    assert.deepEqual(routeAfterSwitch(r, B), home)
+  for (const r of [{ name: 'members' }, { name: 'profile' }, { name: 'privacy' }, { name: 'faq' }]) assert.deepEqual(routeAfterSwitch(r, A), r)
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, B), { name: 'activity' })
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, A), home)
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, { role: 'organiser' }), home)
+  assert.deepEqual(routeAfterSwitch(null, A), home)
+})
+test('My games shows every group only for members of several groups', () => {
+  const games = [{ id: 'g1', group_id: A.id }, { id: 'g2', group_id: B.id }]
+  assert.deepEqual(gamesForScope(games, 'all', A.id, 2).map(g => g.id), ['g1', 'g2'])
+  assert.deepEqual(gamesForScope(games, 'all', A.id, 1).map(g => g.id), ['g1'])
+  assert.deepEqual(gamesForScope(games, 'group', B.id, 2).map(g => g.id), ['g2'])
+  assert.deepEqual(gamesForScope(null, 'all', A.id, 2), [])
+})
+test('My games is the default only for members of several groups', () => {
+  assert.equal(defaultGamesScope(2), 'all'); assert.equal(defaultGamesScope(5), 'all')
+  assert.equal(defaultGamesScope(1), 'group'); assert.equal(defaultGamesScope(0), 'group')
 })

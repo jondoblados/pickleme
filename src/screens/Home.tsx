@@ -5,19 +5,24 @@ import type { Route } from '../lib/route'
 import { fmtRange, fmtShortDay, fmtTime } from '../lib/time'
 import { costLine } from '../lib/fees.js'
 import { Notice } from '../components/ui'
-import { gamesInGroup } from '../lib/selected-group.js'
+import { gamesForScope, type GamesScope } from '../lib/selected-group.js'
 import { StatusChip } from '../components/StatusChip'
 
-export function Home({ group, go }: { group: Me['groups'][number]; go: (r: Route) => void }) {
+export function Home({ group, groupCount, scope = 'group', onScope, go }: {
+  group: Me['groups'][number]; groupCount: number; scope?: GamesScope; onScope?: (s: GamesScope) => void; go: (r: Route) => void
+}) {
   const [past, setPast] = useState(false)
+  // FR-002 phase 4: 'all' is My games, every group's games labelled by group. Offered only when in several groups.
+  const setScope = (s: GamesScope) => onScope?.(s)
+  const all = scope === 'all' && groupCount > 1
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     // FR-002: the server returns games from all of your groups; show only this group's.
-    try { const g = gamesInGroup(await api.listGames(past), group.id); setGames(past ? g.reverse() : g); setError(null) }
+    try { const g = gamesForScope(await api.listGames(past), scope, group.id, groupCount); setGames(past ? g.reverse() : g); setError(null) }
     catch (e) { setError(friendlyError(e)) }
-  }, [past, group.id])
+  }, [past, scope, group.id, groupCount])
 
   useEffect(() => { setGames(null); load() }, [load])
   useEffect(() => {
@@ -30,18 +35,23 @@ export function Home({ group, go }: { group: Me['groups'][number]; go: (r: Route
     <section className="stack-lg">
       <div className="section-head">
         <div>
-          <h1 className="display">{past ? 'Past games' : 'Upcoming games'}</h1>
-          <p className="muted">{group.name}</p>
+          <h1 className="display">{all ? (past ? 'My past games' : 'My games') : past ? 'Past games' : 'Upcoming games'}</h1>
+          <p className="muted">{all ? 'All your groups' : group.name}</p>
         </div>
-        {isOrganiser(group.role) && !past && <button className="btn btn-primary" onClick={() => go({ name: 'new-game' })}>New game</button>}
+        {!all && isOrganiser(group.role) && !past && <button className="btn btn-primary" onClick={() => go({ name: 'new-game' })}>New game</button>}
       </div>
 
+      {groupCount > 1 && <div className="scope-toggle" role="group" aria-label="Which games to show">
+        <button className={!all ? 'is-selected' : ''} aria-pressed={!all} onClick={() => setScope('group')}>This group</button>
+        <button className={all ? 'is-selected' : ''} aria-pressed={all} onClick={() => setScope('all')}>All my groups</button>
+      </div>}
       {error && <Notice tone="error">{error} <button className="link" onClick={load}>Retry</button></Notice>}
       {!games && !error && <div className="skeleton-list">{[0, 1, 2].map(i => <div key={i} className="skeleton-card" />)}</div>}
       {games && games.length === 0 && (
         <div className="empty card">
           <h2>{past ? 'No past games yet' : 'No games scheduled'}</h2>
           <p className="muted">{past ? 'Games from the last 60 days will appear here.'
+            : all ? 'When an organiser in any of your groups posts a game, it will show up here.'
             : isOrganiser(group.role) ? 'Create the next game, then share its link in WhatsApp.' : 'When an organiser posts the next game, it will show up here.'}</p>
         </div>
       )}
@@ -59,6 +69,7 @@ export function Home({ group, go }: { group: Me['groups'][number]; go: (r: Route
                     <span className="time">{fmtRange(g.starts_at, g.ends_at, g.timezone)}</span>
                   </div>
                   <div className="game-card-body">
+                    {all && <span className="chip chip-group">{g.group_name}</span>}
                     <strong className="title">{g.title}</strong>
                     {g.location && <span className="muted">{g.location}</span>}
                     {cost && <span className="small fee-line">{cost}</span>}
