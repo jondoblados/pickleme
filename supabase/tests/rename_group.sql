@@ -36,7 +36,7 @@ begin
   select name into t from public.groups where id=grp;
   log := log || format(E'R7 admin renames; spaces tidied: %s\n', t='Tuesday Socials @CBP2' and r->>'changed'='true');
   select count(*) into n from public.audit_events where group_id=grp and action='group_renamed' and actor_id=admin
-    and details->>'from'='RG Group' and details->>'to'='Tuesday Socials @CBP2';
+    and details->>'old_name'='RG Group' and details->>'new_name'='Tuesday Socials @CBP2';
   log := log || format(E'R8 rename logged with old and new name: %s\n', n=1);
   r := public.rename_group(grp,'Tuesday Socials @CBP2');
   select count(*) into n from public.audit_events where group_id=grp and action='group_renamed';
@@ -51,6 +51,13 @@ begin
   log := log || format(E'R13 other group untouched: %s\n', t='RG Other');
   r := public.get_me();
   log := log || format(E'R14 get_me returns the new name: %s\n', exists(select 1 from jsonb_array_elements(r->'groups') g where g->>'name'=repeat('y',80)));
+
+  log := log || format(E'R15 activity log shows a rename as a group_name change: %s\n',
+    private.activity_details('group_renamed', (select details from public.audit_events where group_id=grp and action='group_renamed' order by id limit 1))
+    = '{"changes":{"group_name":{"before":"RG Group","after":"Tuesday Socials @CBP2"}}}'::jsonb);
+  log := log || format(E'R16 older entries logged with from/to still show both names: %s\n',
+    private.activity_details('group_renamed', '{"from":"Old","to":"New"}'::jsonb)
+    = '{"changes":{"group_name":{"before":"Old","after":"New"}}}'::jsonb);
 
   select count(*) filter (where l ~ ': (t|true)$'), count(*) filter (where l <> '' and l !~ ': (t|true)$'),
          coalesce(string_agg(l, ' | ') filter (where l <> '' and l !~ ': (t|true)$'), 'none')
