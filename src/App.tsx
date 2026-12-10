@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, linkSwitchNotice, inviteWelcome, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, linkSwitchNotice, inviteWelcome, defaultGamesScope, gamesScopeKey, readGamesScope, type GamesScope } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -85,8 +85,16 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     setSavedGroupId(id)
     try { localStorage.setItem(groupKey, id) } catch { /* private mode */ }
   }, [groupKey])
-  // FR-002 phase 4: Games-page scope for this visit. null until chosen, so the default follows the group count.
-  const [gamesScope, setGamesScope] = useState<GamesScope|null>(null)
+  // FR-002: Games-page scope (This group / All my groups), saved per user on this device so it lasts across visits.
+  // null until chosen, so the default follows the group count.
+  const scopeKey = gamesScopeKey(session.user.id)
+  const [gamesScope, setGamesScopeState] = useState<GamesScope|null>(() => {
+    try { return readGamesScope(localStorage.getItem(scopeKey)) } catch { return null }
+  })
+  const setGamesScope = useCallback((s: GamesScope) => {
+    setGamesScopeState(s)
+    try { localStorage.setItem(scopeKey, s) } catch { /* private mode */ }
+  }, [scopeKey])
   // FR-023: only platform admins see Create group. The server checks again on every call.
   const [platformAdmin, setPlatformAdmin] = useState<boolean|null>(null)
   useEffect(() => { api.amIPlatformAdmin().then(v => setPlatformAdmin(v === true), () => setPlatformAdmin(false)) }, [])
@@ -110,7 +118,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
       q.delete('invite'); setUrl(q.toString() ? `?${q}` : '', true)
       return true
     } catch (e) { toast(friendlyError(e), 'error'); return false }
-  }, [setUrl, toast, selectGroup])
+  }, [setUrl, toast, selectGroup, setGamesScope])
   useEffect(() => {
     let active=true
     void (async () => {
