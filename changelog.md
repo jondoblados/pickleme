@@ -2,6 +2,20 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-001 create group (multiple groups, phase 2)
+
+Database change, live in production (2026-12-10). No visible change in the app until the form ships (phase 7).
+
+### Added
+- **`create_group(name, timezone, default player limit, admin email)`** for platform admins only. Checks the name (1-80
+  characters, unique ignoring capitals and spaces), timezone, player limit (1-200) and email. The first admin is the creator
+  (no email), an existing account (assigned at once) or a new email (made admin at first sign-in). Logged as **Created group**,
+  with only a masked email for a pending admin.
+- Migration `20261210000021_create_group.sql`; tests `supabase/tests/create_group.sql` (27/27 pass).
+
+### Changed
+- `private.bootstrap_admins` is keyed by (email, group), so one email can be the pending admin of several groups.
+
 ## [Unreleased] — FR-023 platform admin role (multiple groups, phase 1)
 
 Database-only change; no visible change in the app. The migration and seed are live in production (2026-12-10).

@@ -90,6 +90,10 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/game_weather.sql
       - name: FR-022 NEA/MSS weather
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/nea_weather.sql
+      - name: FR-023 platform admin role
+        run: psql -X -f supabase/tests/platform_admin_role.sql 2>&1 | tee /tmp/fr023.log; grep -q 'passed=13 failed=0' /tmp/fr023.log
+      - name: FR-001 create group
+        run: psql -X -f supabase/tests/create_group.sql 2>&1 | tee /tmp/fr001.log; grep -q 'passed=27 failed=0' /tmp/fr001.log
   build:
     runs-on: ubuntu-latest
     steps:
