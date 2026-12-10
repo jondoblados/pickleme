@@ -12,7 +12,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | ID | Feature | Status | Requested | Implemented |
 |---|---|---|---|---|
 | FR-001 | Create group | In progress (backend live) | 2026-10-19 | — |
-| FR-002 | Group switcher | Requested | 2026-10-19 | — |
+| FR-002 | Group switcher | In progress (selected group) | 2026-10-19 | — |
 | FR-003 | Group-aware invites and game links | Requested | 2026-10-19 | — |
 | FR-004 | Promotion emails | Implemented (v0.2.0, live) | 2026-10-19 | 2026-10-19 |
 | FR-005 | Sign-in CAPTCHA | Requested | 2026-10-19 | — |
@@ -50,12 +50,15 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   - An email with no account yet becomes admin automatically at first sign-in, and may be pending for several groups.
 
 ### FR-002 — Group switcher
-- **Status:** Requested
+- **Status:** In progress (phase 3, selected group)
 - **Requested:** 2026-10-19 by Jon
 - **Description:** A group picker in the header that remembers the last group you used. The games list, New game and
   Members & invites all follow the selected group. Players in several groups can also see a combined "My games" list
   with each game labelled by group.
-- **Notes:** Today the app always uses the user's first group (`me.groups[0]`).
+- **Notes:** Until phase 3 the app always used the user's first group (`me.groups[0]`).
+  **Phase 3 (selected group):** the app remembers the selected group per user on this device and falls back to the first
+  group (by name) when nothing valid is saved. Opening a game from one of your groups selects that group. The Games list
+  shows only the selected group's games. The header picker and "My games" follow in phase 4.
 
 ### FR-003 — Group-aware invites and game links
 - **Status:** Requested
@@ -279,7 +282,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 - **Implementation order (multiple groups):**
   1. Platform admin role — **done** (migration `20261210000020_platform_admin_role.sql`).
   2. FR-001 backend: `create_group` — **done** (migration `20261210000021_create_group.sql`).
-  3. FR-002 core: selected-group state replacing `me.groups[0]`.
+  3. FR-002 core: selected-group state replacing `me.groups[0]` — in review.
   4. FR-002 UI: header switcher and "My games".
   5. FR-013 update: per-group log access for group and platform admins.
   6. FR-003: group-aware game links.

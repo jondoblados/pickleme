@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -74,6 +75,15 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
   const [me, setMe] = useState<Me | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [gameGroup, setGameGroup] = useState<{gameId:string;groupId:string}|null>(null)
+  // FR-002 phase 3: the group the app shows, saved per user on this device.
+  const groupKey = selectedGroupKey(session.user.id)
+  const [savedGroupId, setSavedGroupId] = useState<string|null>(() => {
+    try { return readSelectedGroup(localStorage.getItem(groupKey)) } catch { return null }
+  })
+  const selectGroup = useCallback((id: string) => {
+    setSavedGroupId(id)
+    try { localStorage.setItem(groupKey, id) } catch { /* private mode */ }
+  }, [groupKey])
   const inviteHandled = useRef<string|null>(null)
   const loadMe = useCallback(async () => {
     try { setMe(await api.getMe()); setError(null) } catch (e) { setError(friendlyError(e)) }
@@ -115,6 +125,11 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     })()
     return ()=>{active=false}
   },[selectedGame])
+  // Opening a game from one of your groups selects that group, so Games and Members follow it afterwards.
+  const gameGroupId = selectedGame && gameGroup?.gameId===selectedGame ? gameGroup.groupId : null
+  useEffect(()=>{
+    if(gameGroupId && gameGroupId!==savedGroupId && me?.groups.some(g=>g.id===gameGroupId)) selectGroup(gameGroupId)
+  },[gameGroupId, savedGroupId, me, selectGroup])
   const go = useCallback((r: Route) => setUrl(routeToSearch(r)), [setUrl])
   const signOut = async () => { await supabase.auth.signOut(); setUrl('', true) }
   if (error) return <Shell me={null} go={go} signOut={signOut}><Notice tone="error">{error}</Notice><button className="btn" onClick={loadMe}>Try again</button></Shell>
@@ -125,7 +140,9 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
       <ProfileForm initial="" email={session.user.email ?? ''} onSaved={async () => { await redeemInvite(search); await loadMe() }} submitLabel="Continue" />
       <Footer onNav={v => setUrl(withView(search,v))} /></div>
   }
-  const group = gameGroup ? me.groups.find(g=>g.id===gameGroup.groupId) : me.groups[0]
+  const selected = resolveSelectedGroup(me.groups, savedGroupId)
+  // On a game page, wait for the game's group before showing a group name or admin tabs.
+  const group = (selectedGame && !gameGroupId ? null : groupForRoute(me.groups, selected, gameGroupId)) ?? undefined
   const organiser = isOrganiser(group?.role)
   let body
   if (route.name === 'privacy' || route.name === 'faq') {
@@ -143,7 +160,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     <ProfilePhoto userId={me.user_id} name={me.display_name} path={me.avatar_path ?? null} onChanged={loadMe} />
     <ProfileForm initial={me.display_name ?? ''} email={session.user.email ?? ''} submitLabel="Save name" onSaved={async () => { await loadMe(); toast('Name updated.') }} />
     <button className="btn btn-ghost" onClick={signOut}>Sign out</button></section>
-  else body = <Home group={group} go={go} />
+  else body = <Home key={group.id} group={group} go={go} />
   return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser}>{body}</Shell>
 }
 function Shell({ me, group, go, signOut, route, organiser, children }: {

@@ -5,6 +5,7 @@ import type { Route } from '../lib/route'
 import { fmtRange, fmtShortDay, fmtTime } from '../lib/time'
 import { costLine } from '../lib/fees.js'
 import { Notice } from '../components/ui'
+import { gamesInGroup } from '../lib/selected-group.js'
 import { StatusChip } from '../components/StatusChip'
 
 export function Home({ group, go }: { group: Me['groups'][number]; go: (r: Route) => void }) {
@@ -13,9 +14,10 @@ export function Home({ group, go }: { group: Me['groups'][number]; go: (r: Route
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    try { const g = await api.listGames(past); setGames(past ? g.reverse() : g); setError(null) }
+    // FR-002: the server returns games from all of your groups; show only this group's.
+    try { const g = gamesInGroup(await api.listGames(past), group.id); setGames(past ? g.reverse() : g); setError(null) }
     catch (e) { setError(friendlyError(e)) }
-  }, [past])
+  }, [past, group.id])
 
   useEffect(() => { setGames(null); load() }, [load])
   useEffect(() => {
