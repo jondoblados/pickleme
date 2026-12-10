@@ -37,10 +37,11 @@ export function gamesInGroup(games, groupId) {
  * the Games list; Members stays; the Activity log stays only if you are an admin of the new group.
  * Profile and the info pages are not group pages, so they stay.
  */
-export function routeAfterSwitch(route, newGroup) {
+export function routeAfterSwitch(route, newGroup, platformAdmin = false) {
   const name = route?.name
   if (name === 'members' || name === 'profile' || name === 'privacy' || name === 'faq') return route
-  if (name === 'activity' && newGroup?.role === 'admin') return route
+  // FR-013 phase 5: platform admins can read any group's log, so they stay on it too.
+  if (name === 'activity' && (newGroup?.role === 'admin' || (platformAdmin === true && newGroup))) return route
   return { name: 'home' }
 }
 
@@ -51,3 +52,12 @@ export function gamesForScope(games, scope, groupId, groupCount) {
 
 /** My games ('all') is the default for members of several groups; everyone else sees their one group. */
 export function defaultGamesScope(groupCount) { return groupCount > 1 ? 'all' : 'group' }
+
+/** FR-013 phase 5: who sees the Activity log tab. Group admins for their group; platform admins for the selected group. */
+export function canViewActivityLog(group, platformAdmin = false) {
+  return !!group && (group.role === 'admin' || platformAdmin === true)
+}
+/** True when a platform admin reads a log as oversight (not as that group's admin): read-only and recorded. */
+export function isPlatformLogView(group, platformAdmin = false) {
+  return !!group && group.role !== 'admin' && platformAdmin === true
+}

@@ -2,6 +2,25 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-013 Activity log for platform admins (multiple groups, phase 5)
+
+Database and app change. Group admins see no change apart from the new **Platform admin viewed log** entries.
+
+### Added
+- **Platform admins can read the selected group's Activity log.** It is read-only, CSV export is hidden, and a banner says
+  the visit is recorded. Group admins keep seeing only the groups they administer.
+- **Platform admin viewed log** entries in that group's log, at most once per platform admin and group every 30 minutes.
+  Platform admins who are that group's admin act as group admins and aren't recorded.
+- Migration `20261210000023_platform_log_access.sql`: new `private.require_log_access`, used by `list_activity_log` and
+  `activity_filter_options` (now VOLATILE; arguments and results unchanged). Tests `supabase/tests/platform_log_access.sql`
+  (21/21 pass).
+
+### Changed
+- Switching groups keeps platform admins on the Activity log and resets the log view.
+- Privacy policy (updated 10 December 2026) and FAQ: the PickleMe operator can read any group's log for support and
+  oversight, read-only, and each visit is shown in the log.
+- Unit tests 89/89; Activity log browser tests 9/9 (two new platform admin cases).
+
 ## [Unreleased] — FR-001 Create group form (multiple groups)
 
 App change only; uses the `create_group` function that is already live. Only platform admins see it.

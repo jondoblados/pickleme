@@ -28,8 +28,8 @@ async function mock(page: Page, options: { deny?: () => boolean; delayExport?: (
   })
   return calls
 }
-async function open(page: Page, role = 'admin') {
-  await page.goto(`tests/activity-log.harness.html?role=${role}`)
+async function open(page: Page, role = 'admin', platform = false) {
+  await page.goto(`tests/activity-log.harness.html?role=${role}${platform ? '&platform=1' : ''}`)
 }
 test('non-admin guard sends no activity API requests', async ({ page }) => {
   const calls = await mock(page); await open(page, 'organiser')
@@ -100,4 +100,19 @@ test('mobile viewport contains horizontal scrolling inside the table', async ({ 
   const widths = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, viewport: innerWidth,
     table: document.querySelector('.activity-table-wrap')!.scrollWidth, wrapper: document.querySelector('.activity-table-wrap')!.clientWidth }))
   expect(widths.page).toBeLessThanOrEqual(widths.viewport); expect(widths.table).toBeGreaterThan(widths.wrapper)
+})
+
+test('platform admin view: loads the log read-only, explains the recorded visit and hides CSV export', async ({ page }) => {
+  const calls = await mock(page); await open(page, 'player', true)
+  await expect(page.getByText('Platform admin view', { exact: true })).toBeVisible()
+  await expect(page.getByText('Your visit is recorded in this log')).toBeVisible()
+  await expect(page.getByRole('table')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Export filtered CSV' })).toHaveCount(0)
+  expect(calls.length).toBeGreaterThan(0)
+})
+test('a platform admin who is the group admin gets the normal admin view', async ({ page }) => {
+  await mock(page); await open(page, 'admin', true)
+  await expect(page.getByText('Admins only', { exact: true })).toBeVisible()
+  await expect(page.getByText('Your visit is recorded')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Export filtered CSV' })).toBeVisible()
 })

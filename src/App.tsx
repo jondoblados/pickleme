@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -164,7 +164,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     body = <div className="empty"><h1 className="display">You're signed in</h1>
       <p>Open a shared game link to join a group and game, or ask your organiser for a group invite.</p>
       {platformAdmin && <button className="btn btn-primary" onClick={() => go({ name: 'new-group' })}>Create a group</button>}</div>
-  } else if (route.name === 'activity') body = <ActivityLog key={group.id} group={group} />
+  } else if (route.name === 'activity') body = <ActivityLog key={group.id} group={group} platformView={isPlatformLogView(group, platformAdmin)} />
   else if (route.name === 'new-game' && organiser) body = <GameForm group={group} go={go} />
   else if (route.name === 'edit-game' && organiser) body = <GameForm group={group} gameId={route.gameId} go={go} />
   else if (route.name === 'members') body = <Members group={group} userId={session.user.id} onGroupChanged={loadMe} />
@@ -181,14 +181,15 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     selectGroup(id)
     // Picking a group in the header shows that group's games.
     setGamesScope('group')
-    go(routeAfterSwitch(route, next))
+    go(routeAfterSwitch(route, next, platformAdmin))
   }
-  return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser} onSwitchGroup={switchGroup}>{body}</Shell>
+  return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser} showLog={canViewActivityLog(group, platformAdmin)} onSwitchGroup={switchGroup}>{body}</Shell>
 }
-export function Shell({ me, group, go, signOut, route, organiser, onSwitchGroup, children }: {
+export function Shell({ me, group, go, signOut, route, organiser, showLog, onSwitchGroup, children }: {
   me: Me | null; group?: Me['groups'][number]; go: (r: Route) => void; signOut: () => void;
-  route?: Route; organiser?: boolean; onSwitchGroup?: (id: string) => void; children: React.ReactNode
+  route?: Route; organiser?: boolean; showLog?: boolean; onSwitchGroup?: (id: string) => void; children: React.ReactNode
 }) {
+  const logTab = showLog ?? group?.role === 'admin'
   const tab = route?.name
   return <div className="app"><header className="topbar"><div className="topbar-inner">
     <button className="brand" onClick={() => go({ name: 'home' })} aria-label="PickleMe home"><Wordmark small /></button>
@@ -201,7 +202,7 @@ export function Shell({ me, group, go, signOut, route, organiser, onSwitchGroup,
   </div>{me && <nav className="tabs" aria-label="Main">
     <button className={tab === 'home' || tab === 'game' ? 'active' : ''} onClick={() => go({ name: 'home' })}>Games</button>
     {group && <button className={tab === 'members' ? 'active' : ''} onClick={() => go({ name: 'members' })}>{organiser ? 'Members & invites' : 'Members'}</button>}
-    {group?.role === 'admin' && <button className={tab === 'activity' ? 'active' : ''} onClick={() => go({ name: 'activity' })}>Activity log</button>}
+    {group && logTab && <button className={tab === 'activity' ? 'active' : ''} onClick={() => go({ name: 'activity' })}>Activity log</button>}
     <button className={tab === 'profile' ? 'active' : ''} onClick={() => go({ name: 'profile' })}>{me.display_name ?? 'Profile'}</button>
   </nav>}{!me && <button className="btn btn-ghost btn-sm" onClick={signOut}>Sign out</button>}</header>
   <main className="page">{children}</main><Footer onNav={v => go({ name: v })} /></div>

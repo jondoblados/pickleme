@@ -4,6 +4,7 @@ import {activityLabel,activityChanges,activityCsv} from '../src/lib/activity-log
 test('withdrawal and organiser removal have distinct labels',()=>{
   assert.equal(activityLabel('withdrew'),'Withdrew');assert.equal(activityLabel('removed'),'Removed player')
   assert.equal(activityLabel('future_action'),'future_action')
+  assert.equal(activityLabel('platform_log_viewed'),'Platform admin viewed log')
 })
 test('change details preserve before/after zero and empty values',()=>{
   assert.deepEqual(activityChanges({changes:{capacity:{before:0,after:16},notes:{before:'',after:'new'}}}),[

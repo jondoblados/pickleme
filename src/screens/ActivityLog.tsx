@@ -38,11 +38,12 @@ function saveCsv(rows: ActivityEvent[]) {
   a.href = url; a.download = 'pickleme-activity-log.csv'; document.body.append(a); a.click(); a.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-export function ActivityLog({ group }: { group: Group }) {
-  if (group.role !== 'admin') return <Notice tone="error">Only admins of this group can view the activity log.</Notice>
-  return <ActivityLogContent key={group.id} group={group} />
+/** platformView: a platform admin reading this group's log as oversight. Read-only, no CSV export, and recorded. */
+export function ActivityLog({ group, platformView = false }: { group: Group; platformView?: boolean }) {
+  if (group.role !== 'admin' && !platformView) return <Notice tone="error">Only admins of this group can view the activity log.</Notice>
+  return <ActivityLogContent key={group.id} group={group} platformView={platformView && group.role !== 'admin'} />
 }
-function ActivityLogContent({ group }: { group: Group }) {
+function ActivityLogContent({ group, platformView }: { group: Group; platformView: boolean }) {
   const [draft, setDraft] = useState(() => defaults(group.timezone))
   const [applied, setApplied] = useState<ActivityFilters | null>(null)
   const [choices, setChoices] = useState<ActivityChoices>({ games: [], people: [] })
@@ -108,8 +109,10 @@ function ActivityLogContent({ group }: { group: Group }) {
   const dirty = !!applied && JSON.stringify(draft) !== JSON.stringify(applied)
   const disabled = busy || exporting
   return <section className="stack-lg activity-log">
-    <header><div className="row wrap"><h1 className="display">Activity log</h1><span className="badge">Admins only</span></div>
+    <header><div className="row wrap"><h1 className="display">Activity log</h1><span className="badge">{platformView ? 'Platform admin view' : 'Admins only'}</span></div>
       <p>Track player sign-ups and organiser changes in {group.name}.</p></header>
+    {platformView && <Notice tone="info">You're viewing this group's log as a platform admin. It's read-only, and CSV export is
+      off. Your visit is recorded in this log as <b>Platform admin viewed log</b>, so the group's admins can see it.</Notice>}
     <Notice>Read-only history. Older entries may have incomplete details and names backfilled from current profiles. Deleted history from before this feature cannot be recovered.</Notice>
     <form className="card activity-filters" onSubmit={apply}>
       <label className="field"><span>From</span><input type="date" required value={draft.from} disabled={disabled} onChange={e => change('from', e.target.value)} /></label>
@@ -131,7 +134,7 @@ function ActivityLogContent({ group }: { group: Group }) {
     {error && <Notice tone="error">{error}</Notice>}
     <div className="card stack">
       <div className="row wrap activity-toolbar"><p aria-live="polite">{page ? `${page.rows.length ? `Records ${index * 50 + 1}–${index * 50 + page.rows.length}` : 'No events'} · Page ${index + 1}` : busy ? 'Loading activity…' : 'No results loaded'}</p>
-        <button className="btn" disabled={disabled || !page} onClick={exportAll}>Export filtered CSV</button>
+        {!platformView && <button className="btn" disabled={disabled || !page} onClick={exportAll}>Export filtered CSV</button>}
         <button className="btn btn-ghost" disabled={disabled} onClick={() => applied && void load(applied, null, null, [null], 0, true)}>Refresh</button></div>
       {exporting && <div className="row"><p role="status">Preparing export: {progress} records…</p><button className="btn btn-ghost" onClick={cancelExport}>Cancel export</button></div>}
       {busy && <Spinner />}
@@ -160,6 +163,6 @@ function ActivityLogContent({ group }: { group: Group }) {
           if (applied && page.next_cursor) void load(applied, page.next_cursor, page.as_of, [...cursors.slice(0, index + 1), page.next_cursor], index + 1)
         }}>Next</button></div></>}
     </div>
-    <p className="small muted">Only admins of this group can view or export this log. The app cannot edit or delete individual events.</p>
+    <p className="small muted">Only this group's admins and PickleMe platform admins can view this log, and only group admins can export it. The app cannot edit or delete individual events.</p>
   </section>
 }
