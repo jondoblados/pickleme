@@ -32,6 +32,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-019 | Required cancellation reason, shown as a note from the organiser | Implemented (v0.13.0, live) | 2026-11-10 | 2026-11-10 |
 | FR-021 | Scheduled game visibility, court booking fees and game-day slot confirmation | Implemented (v0.14.0, live) | 2026-11-13 | 2026-11-13 |
 | FR-022 | Official NEA/MSS forecasts as a per-group weather source | Requested | 2026-12-01 | — |
+| FR-023 | Platform admin role for overseeing all groups | In progress (phase 1 live) | 2026-12-10 | — |
 
 ## Details
 
@@ -41,7 +42,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 - **Description:** Admins can create a new group from the app by giving it a name, default player limit and timezone.
   The person who creates it becomes that group's admin.
 - **Notes:** The database already supports multiple groups; this needs a secure `create_group` function and a form in the app.
-  Decide who may create groups (e.g. only existing admins).
+  **Decided 2026-12-10:** only platform admins (FR-023) can create groups at launch, and they assign the group's first admin.
 
 ### FR-002 — Group switcher
 - **Status:** Requested
@@ -256,3 +257,27 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   label as fallback), with an organiser override; the API key is stored as the Supabase secret `DATA_GOV_SG_API_KEY`.
 - **Open:** confirm the planning-area boundary source and its licence.
 - **Details:** [feature-requests/FR-022-nea-weather.md](feature-requests/FR-022-nea-weather.md).
+
+### FR-023 — Platform admin role for overseeing all groups
+- **Status:** In progress (phase 1 live in production, 2026-12-10)
+- **Requested:** 2026-12-10 by Jon
+- **Description:** A platform-level role above group roles. Platform admins oversee all groups: they create groups and
+  assign each group's first admin, and can view the activity log of the group currently selected. Group admins keep
+  today's admin powers, scoped only to the group they administer.
+- **Decisions (2026-12-10):**
+  - The platform admin flag is stored outside group membership (`private.platform_admins`), so it can span groups.
+  - `create_group` (FR-001) is platform-admin-only at launch.
+  - Activity log (FR-013): group admins see it only for the selected group they administer. Platform admins can view the log
+    of the group currently selected or loaded, one group at a time, read-only, and each view is recorded as
+    `platform_log_viewed`.
+  - The privacy policy and FAQ will say the platform operator can view any group's log for support and oversight.
+- **Implementation order (multiple groups):**
+  1. Platform admin role — **done** (migration `20261210000020_platform_admin_role.sql`).
+  2. FR-001 backend: `create_group`.
+  3. FR-002 core: selected-group state replacing `me.groups[0]`.
+  4. FR-002 UI: header switcher and "My games".
+  5. FR-013 update: per-group log access for group and platform admins.
+  6. FR-003: group-aware game links.
+  7. FR-001 UI and platform console.
+- **Notes:** Before rollout beyond the first group: FR-005 (sign-in CAPTCHA), cross-group isolation tests in every phase,
+  and the privacy policy and FAQ updates.
