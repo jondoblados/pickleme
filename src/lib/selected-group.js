@@ -85,3 +85,10 @@ export function joinedFromLinkMessage(status, position, groupName) {
   const place = status === 'playing' ? `you're playing, #${position}` : `you're on the waitlist, #${position}`
   return groupName ? `You've joined ${groupName} — ${place}.` : `${place[0].toUpperCase()}${place.slice(1)}.`
 }
+
+// The This group / All my groups choice, also saved per user on this device so it lasts across visits.
+export const GAMES_SCOPE_PREFIX = 'pickleme.gamesScope.'
+export function gamesScopeKey(userId) { return GAMES_SCOPE_PREFIX + userId }
+
+/** The saved scope, or null when nothing (or something unexpected) is stored, so the default applies. */
+export function readGamesScope(raw) { return raw === 'group' || raw === 'all' ? raw : null }

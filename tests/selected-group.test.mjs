@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, canViewActivityLog, isPlatformLogView, SELECTED_GROUP_PREFIX }
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, canViewActivityLog, isPlatformLogView, SELECTED_GROUP_PREFIX, gamesScopeKey, readGamesScope, GAMES_SCOPE_PREFIX }
   from '../src/lib/selected-group.js'
 
 const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Alpha', role: 'player' }
@@ -97,4 +97,12 @@ test('FR-003: invite and join messages name the group', async () => {
   assert.equal(joinedFromLinkMessage('playing', 3, 'Tampines'), "You've joined Tampines — you're playing, #3.")
   assert.equal(joinedFromLinkMessage('waitlist', 2, 'Tampines'), "You've joined Tampines — you're on the waitlist, #2.")
   assert.equal(joinedFromLinkMessage('playing', 1, null), "You're playing, #1.")
+})
+
+test('games scope is saved per user and only known values are read back', () => {
+  assert.equal(gamesScopeKey('u1'), GAMES_SCOPE_PREFIX + 'u1')
+  assert.notEqual(gamesScopeKey('u1'), gamesScopeKey('u2'))
+  assert.notEqual(gamesScopeKey('u1'), selectedGroupKey('u1'))
+  assert.equal(readGamesScope('group'), 'group'); assert.equal(readGamesScope('all'), 'all')
+  for (const bad of [null, undefined, '', 'ALL', 'mine', '{"x":1}']) assert.equal(readGamesScope(bad), null)
 })

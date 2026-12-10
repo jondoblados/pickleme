@@ -13,3 +13,6 @@ export function isPlatformLogView(group: { role: string } | null | undefined, pl
 export function linkSwitchNotice(groups: { id: string; name: string }[] | null | undefined, previousId: string | null | undefined, gameGroupId: string | null | undefined, justJoinedId?: string | null): string | null
 export function inviteWelcome(alreadyMember: boolean, groupName: string | null | undefined): string
 export function joinedFromLinkMessage(status: string, position: number, groupName: string | null | undefined): string
+export const GAMES_SCOPE_PREFIX: string
+export function gamesScopeKey(userId: string): string
+export function readGamesScope(raw: string | null | undefined): GamesScope | null

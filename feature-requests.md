@@ -68,6 +68,9 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   **This group** / **All my groups**; "My games" lists every group's games with a group label, and New game shows only in
   the single-group view. **Decided 2026-12-10:** My games is the default for members of several groups; picking a group in
   the header shows that group's games. Members of one group see no change.
+  **Remembered across visits (2026-12-10):** the This group / All my groups choice is saved per user on this device
+  (`pickleme.gamesScope.<userId>`), like the selected group. Picking a group in the header saves This group. With nothing
+  saved, the default above applies.
 
 ### FR-003 — Group-aware invites and game links
 - **Status:** In review (multiple groups, phase 6). App-only; no database change.

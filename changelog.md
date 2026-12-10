@@ -2,6 +2,17 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-002 remember This group / All my groups
+
+App change only; no database change.
+
+### Changed
+- The Games page now remembers **This group** or **All my groups** across visits, per user on this device, like the selected
+  group. Picking a group in the header still switches to This group, and that is remembered too. With nothing saved, members
+  of several groups start on All my groups.
+- Helpers `gamesScopeKey` and `readGamesScope` in `src/lib/selected-group.js`; tests `tests/selected-group.test.mjs`
+  (14/14 pass, 92 unit tests in total).
+
 ## [Unreleased] — FR-003 Group-aware invites and game links (multiple groups, phase 6)
 
 App-only change; no migration.
