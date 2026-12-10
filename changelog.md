@@ -2,6 +2,19 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-002 selected group (multiple groups, phase 3)
+
+App change only; no database change. Nothing visible changes for someone in one group.
+
+### Changed
+- **The app remembers your group.** The group you're viewing is saved per user on this device, replacing the fixed first
+  group (`me.groups[0]`). If the saved group is no longer one of yours, the app uses your first group by name.
+- **Opening a game selects its group** when you're a member, so Games and Members follow it afterwards. On a game from a
+  group you're not in, no group name or admin tabs show, as before.
+- **Games list shows only the selected group's games.** `list_games` returns games from all your groups; the list now filters
+  by group in the app.
+- New helper `src/lib/selected-group.js`; tests `tests/selected-group.test.mjs` (7/7 pass), now run in CI.
+
 ## [Unreleased] — Fix: group rename entries in the activity log
 
 Database change, live in production (2026-12-10).

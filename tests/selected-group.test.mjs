@@ -1,0 +1,44 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, SELECTED_GROUP_PREFIX }
+  from '../src/lib/selected-group.js'
+
+const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Alpha', role: 'player' }
+const B = { id: '22222222-2222-4222-8222-222222222222', name: 'Bravo', role: 'admin' }
+const C = '33333333-3333-4333-8333-333333333333'
+
+test('the saved choice is kept per user', () => {
+  assert.equal(selectedGroupKey('u1'), SELECTED_GROUP_PREFIX + 'u1')
+  assert.notEqual(selectedGroupKey('u1'), selectedGroupKey('u2'))
+})
+test('only a well-formed group id is read back', () => {
+  assert.equal(readSelectedGroup(B.id), B.id)
+  assert.equal(readSelectedGroup(B.id.toUpperCase()), B.id)
+  for (const bad of [null, undefined, '', 'not-a-uuid', '<script>', B.id + 'x']) assert.equal(readSelectedGroup(bad), null)
+})
+test('the saved group is used while the user is still a member', () => {
+  assert.equal(resolveSelectedGroup([A, B], B.id), B)
+})
+test('falls back to the first group when nothing is saved or the saved group is gone', () => {
+  assert.equal(resolveSelectedGroup([A, B], null), A)
+  assert.equal(resolveSelectedGroup([A, B], C), A)
+  assert.equal(resolveSelectedGroup([B], A.id), B)
+})
+test('no groups means no selection', () => {
+  assert.equal(resolveSelectedGroup([], A.id), null)
+  assert.equal(resolveSelectedGroup(null, A.id), null)
+})
+test('header group: selected group off game pages, the game\'s group on its page, none for a group you are not in', () => {
+  assert.equal(groupForRoute([A, B], A, null), A)
+  assert.equal(groupForRoute([A, B], A, undefined), A)
+  assert.equal(groupForRoute([A, B], A, B.id), B)
+  assert.equal(groupForRoute([A, B], A, C), null)
+})
+test('games list shows only the selected group', () => {
+  const games = [{ id: 'g1', group_id: A.id }, { id: 'g2', group_id: B.id }, { id: 'g3', group_id: A.id }]
+  assert.deepEqual(gamesInGroup(games, A.id).map(g => g.id), ['g1', 'g3'])
+  assert.deepEqual(gamesInGroup(games, B.id).map(g => g.id), ['g2'])
+  assert.deepEqual(gamesInGroup(games, C), [])
+  assert.deepEqual(gamesInGroup(null, A.id), [])
+  assert.deepEqual(gamesInGroup(games, null), [])
+})
