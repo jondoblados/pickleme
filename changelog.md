@@ -2,6 +2,19 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-003 Group-aware invites and game links (multiple groups, phase 6)
+
+App-only change; no migration.
+
+### Changed
+- **Invite links open the group you joined.** After redeeming an invite the app selects that group and shows This group,
+  with "Welcome — you've joined <group>." (or "You're already in <group>. Showing its games.").
+- **Game links say when they switch group.** Opening a game from another of your groups shows "Now showing <group>, this
+  game's group." once. No notice when nothing changed or you're in one group.
+- **Joining from a game link names the group:** "You've joined <group> — you're playing, #3." (or on the waitlist).
+- **WhatsApp game message and roster caption** include a `Group: <name>` line after the title.
+- Helpers `linkSwitchNotice`, `inviteWelcome`, `joinedFromLinkMessage` in `src/lib/selected-group.js` with tests.
+
 ## [Unreleased] — FR-013 Activity log for platform admins (multiple groups, phase 5)
 
 Database and app change. Group admins see no change apart from the new **Platform admin viewed log** entries.

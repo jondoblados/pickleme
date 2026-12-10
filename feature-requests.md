@@ -11,9 +11,9 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 
 | ID | Feature | Status | Requested | Implemented |
 |---|---|---|---|---|
-| FR-001 | Create group | In progress (form in review) | 2026-10-19 | — |
+| FR-001 | Create group | Implemented (form #20) | 2026-10-19 | — |
 | FR-002 | Group switcher | Done (#18, #19) | 2026-10-19 | — |
-| FR-003 | Group-aware invites and game links | Requested | 2026-10-19 | — |
+| FR-003 | Group-aware invites and game links | In review | 2026-10-19 | — |
 | FR-004 | Promotion emails | Implemented (v0.2.0, live) | 2026-10-19 | 2026-10-19 |
 | FR-005 | Sign-in CAPTCHA | Requested | 2026-10-19 | — |
 | FR-006 | Join group and game from a shared game link | Implemented (v0.3.0) | 2026-10-23 | 2026-10-23 |
@@ -23,7 +23,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-010 | Admins can delete cancelled games | Implemented (v0.6.0) | 2026-10-23 | 2026-10-23 |
 | FR-011 | Admins can rename the group | Implemented (v0.7.0) | 2026-10-23 | 2026-10-23 |
 | FR-012 | WhatsApp roster image sharing | Implemented | 2026-10-24 | 2026-10-25 |
-| FR-013 | Admin-only activity log | Implemented (platform admin access in review) | 2026-10-26 | 2026-10-26 |
+| FR-013 | Admin-only activity log | Implemented (platform admin access #21) | 2026-10-26 | 2026-10-26 |
 | FR-014 | 6-digit sign-in code in the sign-in email | Implemented (v0.8.0, live) | 2026-10-27 | 2026-10-27 |
 | FR-015 | Admins see unconfirmed sign-ups and resend confirmation | Implemented (v0.9.0, live) | 2026-10-27 | 2026-10-27 |
 | FR-016 | Optional profile photos, visible to group members only | In progress (v0.10.0) | 2026-10-27 | — |
@@ -37,7 +37,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 ## Details
 
 ### FR-001 — Create group
-- **Status:** In progress (backend `create_group` live 2026-12-10; form in review, brought forward from phase 7)
+- **Status:** Implemented (backend `create_group` live 2026-12-10; form merged in #20, brought forward from phase 7)
 - **Requested:** 2026-10-19 by Jon
 - **Description:** Admins can create a new group from the app by giving it a name, default player limit and timezone.
   The person who creates it becomes that group's admin.
@@ -70,7 +70,11 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   the header shows that group's games. Members of one group see no change.
 
 ### FR-003 — Group-aware invites and game links
-- **Status:** Requested
+- **Status:** In review (multiple groups, phase 6). App-only; no database change.
+- **Implementation:** Redeeming an invite now selects that group and shows its games (This group), with a toast naming it.
+  Opening a game link from another of your groups switches to it (from phase 3) and now says so once: "Now showing
+  <group>, this game's group." Joining a game from a group you weren't in selects that group and the toast names it,
+  with no extra switch notice. The WhatsApp game message and the roster caption now include a `Group:` line.
 - **Requested:** 2026-10-19 by Jon
 - **Description:** Invite links add players to the correct group (already true in the database), and opening a game link
   from another group switches the app to that group automatically.
@@ -155,7 +159,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   available places and an empty waitlist. It was labelled Test preview, not connected to live roster data or app code.
 
 ### FR-013 — Admin-only activity log
-- **Status:** Implemented (PR #4, merged 2026-10-26). Platform admin access (multiple groups, phase 5) in review.
+- **Status:** Implemented (PR #4, merged 2026-10-26). Platform admin access (multiple groups, phase 5) merged in #21; migration applied to production 2026-12-10.
 - **Phase 5 (multiple groups, 2026-12-10):** group admins still see only the log of a group they administer, the selected
   group in the header. Platform admins also get the Activity log tab for the selected group, and the server lets them read
   any one group's log (migration `20261210000023_platform_log_access.sql`). Their view is read-only, with CSV export
@@ -301,9 +305,9 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   2. FR-001 backend: `create_group` — **done** (migration `20261210000021_create_group.sql`).
   3. FR-002 core: selected-group state replacing `me.groups[0]` — **done** (#18).
   4. FR-002 UI: header switcher and "My games" — **done** (#19).
-  4a. FR-001 UI: Create group form — in review (brought forward from step 7).
-  5. FR-013 update: per-group log access for group and platform admins — in review.
-  6. FR-003: group-aware game links.
+  4a. FR-001 UI: Create group form — **done** (#20).
+  5. FR-013 update: per-group log access for group and platform admins — **done** (#21; migration applied 2026-12-10).
+  6. FR-003: group-aware game links — in review.
   7. Platform console.
 - **Notes:** Before rollout beyond the first group: FR-005 (sign-in CAPTCHA), cross-group isolation tests in every phase,
   and the privacy policy and FAQ updates.

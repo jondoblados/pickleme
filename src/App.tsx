@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, linkSwitchNotice, inviteWelcome, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -102,11 +102,15 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     inviteHandled.current=invite
     try {
       const r = await api.redeemInvite(invite)
-      toast(r.already_member ? 'You are already in this group.' : 'Welcome — you have joined the group.')
+      // FR-003: show the group the invite is for, even if another group was selected before.
+      let name: string | undefined
+      try { const m = await api.getMe(); setMe(m); name = m.groups.find(g => g.id === r.group_id)?.name } catch { /* loadMe follows */ }
+      selectGroup(r.group_id); setGamesScope('group')
+      toast(inviteWelcome(r.already_member, name))
       q.delete('invite'); setUrl(q.toString() ? `?${q}` : '', true)
       return true
     } catch (e) { toast(friendlyError(e), 'error'); return false }
-  }, [setUrl, toast])
+  }, [setUrl, toast, selectGroup])
   useEffect(() => {
     let active=true
     void (async () => {
@@ -133,9 +137,15 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
   },[selectedGame])
   // Opening a game from one of your groups selects that group, so Games and Members follow it afterwards.
   const gameGroupId = selectedGame && gameGroup?.gameId===selectedGame ? gameGroup.groupId : null
+  // FR-003: say so when a link changes the group shown, unless the user has just joined that group from the link.
+  const justJoined = useRef<string|null>(null)
   useEffect(()=>{
-    if(gameGroupId && gameGroupId!==savedGroupId && me?.groups.some(g=>g.id===gameGroupId)) selectGroup(gameGroupId)
-  },[gameGroupId, savedGroupId, me, selectGroup])
+    if(!gameGroupId || gameGroupId===savedGroupId || !me?.groups.some(g=>g.id===gameGroupId)) return
+    const note = linkSwitchNotice(me.groups, resolveSelectedGroup(me.groups, savedGroupId)?.id ?? null, gameGroupId, justJoined.current)
+    justJoined.current = null
+    selectGroup(gameGroupId)
+    if (note) toast(note)
+  },[gameGroupId, savedGroupId, me, selectGroup, toast])
   const go = useCallback((r: Route) => setUrl(routeToSearch(r)), [setUrl])
   const signOut = async () => { await supabase.auth.signOut(); setUrl('', true) }
   if (error) return <Shell me={null} go={go} signOut={signOut}><Notice tone="error">{error}</Notice><button className="btn" onClick={loadMe}>Try again</button></Shell>
@@ -159,7 +169,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     body = <NewGroup existingNames={me.groups.map(g => g.name)} onDone={() => go({ name: 'profile' })}
       onOpenGroup={async g => { await loadMe(); selectGroup(g.id); setGamesScope('group'); toast(`${g.name} is ready. You're its admin.`); go({ name: 'members' }) }} />
   } else if (route.name === 'game') {
-    body = <GameFeatures key={route.gameId} gameId={route.gameId} userId={session.user.id} go={go} onJoined={loadMe} />
+    body = <GameFeatures key={route.gameId} gameId={route.gameId} userId={session.user.id} go={go} onJoined={async groupId => { justJoined.current = groupId; await loadMe() }} />
   } else if (!group) {
     body = <div className="empty"><h1 className="display">You're signed in</h1>
       <p>Open a shared game link to join a group and game, or ask your organiser for a group invite.</p>

@@ -7,6 +7,7 @@ import { Notice, Spinner, useToast } from '../components/ui'
 import { GamePage } from './GamePage'
 import { RosterImageShare } from './RosterImageShare'
 import { costLine } from '../lib/fees.js'
+import { joinedFromLinkMessage } from '../lib/selected-group.js'
 import type { FeeSummary } from '../lib/api'
 
 type Preview = { title: string; group_id: string; group_name: string; member: boolean; can_join: boolean; fee?: FeeSummary | null }
@@ -22,7 +23,7 @@ async function rpc<T>(name: string, args: Record<string,unknown>): Promise<T> {
 }
 
 export function GameFeatures({ gameId,userId,go,onJoined }: {
-  gameId: string; userId: string; go: (r: Route)=>void; onJoined: ()=>Promise<void>
+  gameId: string; userId: string; go: (r: Route)=>void; onJoined: (groupId: string)=>Promise<void>
 }) {
   const [preview,setPreview]=useState<Preview|null>(null)
   const [organiser,setOrganiser]=useState(false)
@@ -42,8 +43,9 @@ export function GameFeatures({ gameId,userId,go,onJoined }: {
     setBusy(true)
     try {
       const r=await rpc<{status:string;position:number}>('join_shared_game',{p_game_id:gameId})
-      await onJoined();await load()
-      toast(r.status==='playing' ? `You're playing — #${r.position}` : `Waitlist — #${r.position}`)
+      const groupName=preview?.group_name
+      await onJoined(preview!.group_id);await load()
+      toast(joinedFromLinkMessage(r.status, r.position, groupName))
     } catch(e) {setError(friendlyError(e))}
     finally {setBusy(false)}
   }

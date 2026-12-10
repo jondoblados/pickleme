@@ -76,3 +76,25 @@ test('FR-013 phase 5: platform admins see the log tab and stay on the log when s
   assert.deepEqual(routeAfterSwitch({ name: 'activity' }, null, true), { name: 'home' })
   assert.deepEqual(routeAfterSwitch({ name: 'game', gameId: 'x' }, admin, true), { name: 'home' })
 })
+
+test('FR-003: a game link that changes the shown group says so, once and only when it matters', async () => {
+  const { linkSwitchNotice } = await import('../src/lib/selected-group.js')
+  const gs = [{ id: 'a', name: 'SCB Pickleball Club' }, { id: 'b', name: 'Tampines Weekend Dinkers' }]
+  assert.equal(linkSwitchNotice(gs, 'a', 'b'), "Now showing Tampines Weekend Dinkers, this game's group.")
+  assert.equal(linkSwitchNotice(gs, 'b', 'b'), null)
+  assert.equal(linkSwitchNotice(gs.slice(0, 1), 'x', 'a'), null)
+  assert.equal(linkSwitchNotice(gs, 'a', 'zzz'), null)
+  assert.equal(linkSwitchNotice(gs, 'a', 'b', 'b'), null)
+  assert.equal(linkSwitchNotice(gs, 'a', null), null)
+  assert.equal(linkSwitchNotice(null, 'a', 'b'), null)
+})
+
+test('FR-003: invite and join messages name the group', async () => {
+  const { inviteWelcome, joinedFromLinkMessage } = await import('../src/lib/selected-group.js')
+  assert.equal(inviteWelcome(false, 'Tampines Weekend Dinkers'), "Welcome — you've joined Tampines Weekend Dinkers.")
+  assert.equal(inviteWelcome(true, 'SCB Pickleball Club'), "You're already in SCB Pickleball Club. Showing its games.")
+  assert.equal(inviteWelcome(false, null), "Welcome — you've joined the group.")
+  assert.equal(joinedFromLinkMessage('playing', 3, 'Tampines'), "You've joined Tampines — you're playing, #3.")
+  assert.equal(joinedFromLinkMessage('waitlist', 2, 'Tampines'), "You've joined Tampines — you're on the waitlist, #2.")
+  assert.equal(joinedFromLinkMessage('playing', 1, null), "You're playing, #1.")
+})
