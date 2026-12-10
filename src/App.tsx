@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute } from './lib/selected-group.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -160,17 +160,28 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     <ProfilePhoto userId={me.user_id} name={me.display_name} path={me.avatar_path ?? null} onChanged={loadMe} />
     <ProfileForm initial={me.display_name ?? ''} email={session.user.email ?? ''} submitLabel="Save name" onSaved={async () => { await loadMe(); toast('Name updated.') }} />
     <button className="btn btn-ghost" onClick={signOut}>Sign out</button></section>
-  else body = <Home key={group.id} group={group} go={go} />
-  return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser}>{body}</Shell>
+  else body = <Home key={group.id} group={group} groupCount={me.groups.length} go={go} />
+  const switchGroup = (id: string) => {
+    const next = me.groups.find(g => g.id === id)
+    if (!next) return
+    selectGroup(id)
+    go(routeAfterSwitch(route, next))
+  }
+  return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser} onSwitchGroup={switchGroup}>{body}</Shell>
 }
-function Shell({ me, group, go, signOut, route, organiser, children }: {
+export function Shell({ me, group, go, signOut, route, organiser, onSwitchGroup, children }: {
   me: Me | null; group?: Me['groups'][number]; go: (r: Route) => void; signOut: () => void;
-  route?: Route; organiser?: boolean; children: React.ReactNode
+  route?: Route; organiser?: boolean; onSwitchGroup?: (id: string) => void; children: React.ReactNode
 }) {
   const tab = route?.name
   return <div className="app"><header className="topbar"><div className="topbar-inner">
     <button className="brand" onClick={() => go({ name: 'home' })} aria-label="PickleMe home"><Wordmark small /></button>
-    {group && <span className="group-name" title={group.name}>{group.name}</span>}
+    {group && me && me.groups.length > 1 && onSwitchGroup
+      ? <select className="group-switcher" aria-label="Choose group" title={group.name} value={group.id}
+          onChange={e => onSwitchGroup(e.target.value)}>
+          {me.groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+        </select>
+      : group && <span className="group-name" title={group.name}>{group.name}</span>}
   </div>{me && <nav className="tabs" aria-label="Main">
     <button className={tab === 'home' || tab === 'game' ? 'active' : ''} onClick={() => go({ name: 'home' })}>Games</button>
     {group && <button className={tab === 'members' ? 'active' : ''} onClick={() => go({ name: 'members' })}>{organiser ? 'Members & invites' : 'Members'}</button>}
