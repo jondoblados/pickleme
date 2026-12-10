@@ -5,6 +5,8 @@ All notable work on PickleMe, newest first. Phases refer to the PickleMe Impleme
 ## [Unreleased] — FR-023 Platform console (multiple groups, phase 7)
 
 Database and app change. Group admins and players see no change apart from the privacy policy and FAQ wording.
+Migration applied to production on 2026-12-11. Two unused pending-admin entries for SCB Pickleball Club (both emails
+already had accounts) were removed from `private.bootstrap_admins` the same day, so SCB doesn't show a pending first admin.
 
 ### Added
 - **Platform console** for platform admins (`?view=platform`), opened from **Open platform console** on Profile. Lists every

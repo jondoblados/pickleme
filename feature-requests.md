@@ -32,7 +32,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-019 | Required cancellation reason, shown as a note from the organiser | Implemented (v0.13.0, live) | 2026-11-10 | 2026-11-10 |
 | FR-021 | Scheduled game visibility, court booking fees and game-day slot confirmation | Implemented (v0.14.0, live) | 2026-11-13 | 2026-11-13 |
 | FR-022 | Official NEA/MSS forecasts as a per-group weather source | Requested | 2026-12-01 | — |
-| FR-023 | Platform admin role for overseeing all groups | In progress (platform console in review) | 2026-12-10 | — |
+| FR-023 | Platform admin role for overseeing all groups | Implemented (phases 1–7) | 2026-12-10 | — |
 
 ## Details
 
@@ -311,8 +311,8 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   4a. FR-001 UI: Create group form — **done** (#20).
   5. FR-013 update: per-group log access for group and platform admins — **done** (#21; migration applied 2026-12-10).
   6. FR-003: group-aware game links — **done** (#22).
-  7. Platform console — in review (migration `20261211000024_platform_groups.sql`, not yet applied).
-- **Platform console (phase 7, in review):** platform admins get **Open platform console** on their Profile (and on the
+  7. Platform console — **done** (migration `20261211000024_platform_groups.sql`, applied to production 2026-12-11).
+- **Platform console (phase 7, live 2026-12-11):** platform admins get **Open platform console** on their Profile (and on the
   empty signed-in screen), at `?view=platform`. It lists every group, members or not, sorted by name, with the admins'
   display names (or "First admin pending sign-up" / "No admin"), member and upcoming-game counts, created date and last
   activity (platform admin visits don't count), plus the platform admin's own role. Search appears with more than four
