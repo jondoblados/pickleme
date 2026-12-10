@@ -11,7 +11,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 
 | ID | Feature | Status | Requested | Implemented |
 |---|---|---|---|---|
-| FR-001 | Create group | Requested | 2026-10-19 | — |
+| FR-001 | Create group | In progress (backend live) | 2026-10-19 | — |
 | FR-002 | Group switcher | Requested | 2026-10-19 | — |
 | FR-003 | Group-aware invites and game links | Requested | 2026-10-19 | — |
 | FR-004 | Promotion emails | Implemented (v0.2.0, live) | 2026-10-19 | 2026-10-19 |
@@ -37,12 +37,17 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 ## Details
 
 ### FR-001 — Create group
-- **Status:** Requested
+- **Status:** In progress (backend `create_group` live 2026-12-10; form in phase 7)
 - **Requested:** 2026-10-19 by Jon
 - **Description:** Admins can create a new group from the app by giving it a name, default player limit and timezone.
   The person who creates it becomes that group's admin.
 - **Notes:** The database already supports multiple groups; this needs a secure `create_group` function and a form in the app.
   **Decided 2026-12-10:** only platform admins (FR-023) can create groups at launch, and they assign the group's first admin.
+  **Also decided 2026-12-10:**
+  - Group names must be unique, ignoring capitals and extra spaces.
+  - With no admin email, the platform admin who creates the group becomes its admin.
+  - When someone else is named, the platform admin is not added to the group; oversight stays with the platform role.
+  - An email with no account yet becomes admin automatically at first sign-in, and may be pending for several groups.
 
 ### FR-002 — Group switcher
 - **Status:** Requested
@@ -273,7 +278,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   - The privacy policy and FAQ will say the platform operator can view any group's log for support and oversight.
 - **Implementation order (multiple groups):**
   1. Platform admin role — **done** (migration `20261210000020_platform_admin_role.sql`).
-  2. FR-001 backend: `create_group`.
+  2. FR-001 backend: `create_group` — **done** (migration `20261210000021_create_group.sql`).
   3. FR-002 core: selected-group state replacing `me.groups[0]`.
   4. FR-002 UI: header switcher and "My games".
   5. FR-013 update: per-group log access for group and platform admins.
