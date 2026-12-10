@@ -48,3 +48,6 @@ export function routeAfterSwitch(route, newGroup) {
 export function gamesForScope(games, scope, groupId, groupCount) {
   return scope === 'all' && groupCount > 1 ? (Array.isArray(games) ? games : []) : gamesInGroup(games, groupId)
 }
+
+/** My games ('all') is the default for members of several groups; everyone else sees their one group. */
+export function defaultGamesScope(groupCount) { return groupCount > 1 ? 'all' : 'group' }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch } from './lib/selected-group.js'
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, defaultGamesScope, type GamesScope } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
 import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
@@ -84,6 +84,8 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     setSavedGroupId(id)
     try { localStorage.setItem(groupKey, id) } catch { /* private mode */ }
   }, [groupKey])
+  // FR-002 phase 4: Games-page scope for this visit. null until chosen, so the default follows the group count.
+  const [gamesScope, setGamesScope] = useState<GamesScope|null>(null)
   const inviteHandled = useRef<string|null>(null)
   const loadMe = useCallback(async () => {
     try { setMe(await api.getMe()); setError(null) } catch (e) { setError(friendlyError(e)) }
@@ -160,11 +162,14 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     <ProfilePhoto userId={me.user_id} name={me.display_name} path={me.avatar_path ?? null} onChanged={loadMe} />
     <ProfileForm initial={me.display_name ?? ''} email={session.user.email ?? ''} submitLabel="Save name" onSaved={async () => { await loadMe(); toast('Name updated.') }} />
     <button className="btn btn-ghost" onClick={signOut}>Sign out</button></section>
-  else body = <Home key={group.id} group={group} groupCount={me.groups.length} go={go} />
+  else body = <Home key={group.id} group={group} groupCount={me.groups.length}
+    scope={gamesScope ?? defaultGamesScope(me.groups.length)} onScope={setGamesScope} go={go} />
   const switchGroup = (id: string) => {
     const next = me.groups.find(g => g.id === id)
     if (!next) return
     selectGroup(id)
+    // Picking a group in the header shows that group's games.
+    setGamesScope('group')
     go(routeAfterSwitch(route, next))
   }
   return <Shell me={me} group={group} go={go} signOut={signOut} route={route} organiser={organiser} onSwitchGroup={switchGroup}>{body}</Shell>

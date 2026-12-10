@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, SELECTED_GROUP_PREFIX }
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, SELECTED_GROUP_PREFIX }
   from '../src/lib/selected-group.js'
 
 const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Alpha', role: 'player' }
@@ -58,4 +58,8 @@ test('My games shows every group only for members of several groups', () => {
   assert.deepEqual(gamesForScope(games, 'all', A.id, 1).map(g => g.id), ['g1'])
   assert.deepEqual(gamesForScope(games, 'group', B.id, 2).map(g => g.id), ['g2'])
   assert.deepEqual(gamesForScope(null, 'all', A.id, 2), [])
+})
+test('My games is the default only for members of several groups', () => {
+  assert.equal(defaultGamesScope(2), 'all'); assert.equal(defaultGamesScope(5), 'all')
+  assert.equal(defaultGamesScope(1), 'group'); assert.equal(defaultGamesScope(0), 'group')
 })

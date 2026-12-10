@@ -8,6 +8,7 @@ import { ToastProvider } from '../src/components/ui'
 import { Home } from '../src/screens/Home'
 import { Shell } from '../src/App'
 import type { Route } from '../src/lib/route'
+import { defaultGamesScope, type GamesScope } from '../src/lib/selected-group.js'
 
 const tz = 'Asia/Singapore'
 const groups: Me['groups'] = [
@@ -32,10 +33,11 @@ function Harness() {
   const me: Me = { user_id: 'u1', display_name: 'Jon', groups: mine }
   const [gid, setGid] = useState('g1')
   const [route, setRoute] = useState<Route>({ name: 'home' })
+  const [scope, setScope] = useState<GamesScope|null>(null)
   const group = mine.find(g => g.id === gid) ?? mine[0]
   return <Shell me={me} group={group} go={setRoute} signOut={() => {}} route={route} organiser={group.role !== 'player'}
-    onSwitchGroup={id => setGid(id)}>
-    <Home key={group.id + view} group={group} groupCount={mine.length} go={() => {}} />
+    onSwitchGroup={id => { setGid(id); setScope('group') }}>
+    <Home key={group.id + view} group={group} groupCount={mine.length} scope={scope ?? defaultGamesScope(mine.length)} onScope={setScope} go={() => {}} />
   </Shell>
 }
 createRoot(document.getElementById('root')!).render(<ToastProvider><Harness /></ToastProvider>)

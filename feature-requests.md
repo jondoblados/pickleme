@@ -62,7 +62,8 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   **Phase 4 (switcher):** members of several groups get a group picker in the header. Switching goes back to Games from
   game pages, keeps Members, and keeps the Activity log only for admins of the new group. The Games page offers
   **This group** / **All my groups**; "My games" lists every group's games with a group label, and New game shows only in
-  the single-group view. Members of one group see no change.
+  the single-group view. **Decided 2026-12-10:** My games is the default for members of several groups; picking a group in
+  the header shows that group's games. Members of one group see no change.
 
 ### FR-003 — Group-aware invites and game links
 - **Status:** Requested

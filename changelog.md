@@ -10,9 +10,10 @@ App change only; no database change. Members of one group see no change.
 - **Group picker in the header** for members of several groups. Switching returns to Games from game pages, keeps Members,
   and keeps the Activity log only if you're an admin of the new group.
 - **My games.** The Games page offers **This group** and **All my groups**. All my groups lists upcoming (or past) games from
-  every group you're in, each labelled with its group. New game appears only in This group.
+  every group you're in, each labelled with its group, and is the default for members of several groups. Picking a group in
+  the header switches to This group for that group. New game appears only in This group.
 - Helpers `routeAfterSwitch` and `gamesForScope` in `src/lib/selected-group.js`; tests `tests/selected-group.test.mjs`
-  (9/9 pass); review harness `tests/switcher.harness.html`.
+  (10/10 pass); review harness `tests/switcher.harness.html`.
 
 ## [Unreleased] — FR-002 selected group (multiple groups, phase 3)
 

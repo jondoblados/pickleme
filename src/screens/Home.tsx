@@ -5,13 +5,15 @@ import type { Route } from '../lib/route'
 import { fmtRange, fmtShortDay, fmtTime } from '../lib/time'
 import { costLine } from '../lib/fees.js'
 import { Notice } from '../components/ui'
-import { gamesForScope } from '../lib/selected-group.js'
+import { gamesForScope, type GamesScope } from '../lib/selected-group.js'
 import { StatusChip } from '../components/StatusChip'
 
-export function Home({ group, groupCount, go }: { group: Me['groups'][number]; groupCount: number; go: (r: Route) => void }) {
+export function Home({ group, groupCount, scope = 'group', onScope, go }: {
+  group: Me['groups'][number]; groupCount: number; scope?: GamesScope; onScope?: (s: GamesScope) => void; go: (r: Route) => void
+}) {
   const [past, setPast] = useState(false)
   // FR-002 phase 4: 'all' is My games, every group's games labelled by group. Offered only when in several groups.
-  const [scope, setScope] = useState<'group' | 'all'>('group')
+  const setScope = (s: GamesScope) => onScope?.(s)
   const all = scope === 'all' && groupCount > 1
   const [games, setGames] = useState<GameSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
