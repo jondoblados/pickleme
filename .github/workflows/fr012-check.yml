@@ -18,4 +18,5 @@ jobs:
       - run: npm ci
       - run: node --test tests/roster-image.test.mjs
       - run: node --test tests/selected-group.test.mjs
+      - run: node --test tests/new-group.test.mjs
       - run: npm run build

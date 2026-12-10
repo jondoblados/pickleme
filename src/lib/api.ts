@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 import type { WeatherResponse } from './weather-core.js'
 import type { AreaMethod, NeaArea } from './nea-areas.js'
 import type { Cancellation, CancelReasonCode } from './cancel-reasons.js'
+import type { CreatedGroup } from './new-group.js'
 export type { Cancellation, CancelReasonCode }
 
 export type Role = 'player' | 'organiser' | 'admin'
@@ -117,6 +118,11 @@ export const api = {
   getGameFeeSettings: (id: string) => rpc<FeeSettings>('get_game_fee_settings', { p_game_id: id }),
   confirmSlot: (id: string, mobile: string) => rpc<{ confirmed_at: string }>('confirm_slot', { p_game_id: id, p_mobile: mobile }),
   listSlotConfirmations: (id: string) => rpc<SlotConfirmationRow[]>('list_slot_confirmations', { p_game_id: id }),
+  /** FR-023: true when the signed-in user is a platform admin. */
+  amIPlatformAdmin: () => rpc<boolean>('am_i_platform_admin', {}),
+  /** FR-001: platform admins only. With no adminEmail, the caller becomes the group's admin. */
+  createGroup: (g: { name: string; timezone: string; capacity: number; adminEmail: string | null }) =>
+    rpc<CreatedGroup>('create_group', { p_name: g.name, p_timezone: g.timezone, p_default_capacity: g.capacity, p_admin_email: g.adminEmail }),
   renameGroup: (groupId: string, name: string) => rpc<{ id: string; name: string; changed: boolean }>('rename_group', { p_group_id: groupId, p_name: name }),
   deleteGame: (id: string) => rpc<{ deleted: boolean; title: string }>('delete_game', { p_game_id: id }),
   /** FR-019: cancelling always needs a reason; setStatus only opens and closes registration. */

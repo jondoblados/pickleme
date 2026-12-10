@@ -11,8 +11,8 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 
 | ID | Feature | Status | Requested | Implemented |
 |---|---|---|---|---|
-| FR-001 | Create group | In progress (backend live) | 2026-10-19 | — |
-| FR-002 | Group switcher | In progress (switcher in review) | 2026-10-19 | — |
+| FR-001 | Create group | In progress (form in review) | 2026-10-19 | — |
+| FR-002 | Group switcher | Done (#18, #19) | 2026-10-19 | — |
 | FR-003 | Group-aware invites and game links | Requested | 2026-10-19 | — |
 | FR-004 | Promotion emails | Implemented (v0.2.0, live) | 2026-10-19 | 2026-10-19 |
 | FR-005 | Sign-in CAPTCHA | Requested | 2026-10-19 | — |
@@ -37,7 +37,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 ## Details
 
 ### FR-001 — Create group
-- **Status:** In progress (backend `create_group` live 2026-12-10; form in phase 7)
+- **Status:** In progress (backend `create_group` live 2026-12-10; form in review, brought forward from phase 7)
 - **Requested:** 2026-10-19 by Jon
 - **Description:** Admins can create a new group from the app by giving it a name, default player limit and timezone.
   The person who creates it becomes that group's admin.
@@ -48,9 +48,13 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   - With no admin email, the platform admin who creates the group becomes its admin.
   - When someone else is named, the platform admin is not added to the group; oversight stays with the platform role.
   - An email with no account yet becomes admin automatically at first sign-in, and may be pending for several groups.
+  **Form (brought forward 2026-12-10):** platform admins get a **Create a group** card on their Profile page (and on the
+  empty "You're signed in" screen). The form asks for the name, timezone (Asia/Singapore first), default player limit
+  (1-200) and first admin (Me, or Someone else by email). Choosing Me opens the new group on Members & invites. For someone
+  else, it confirms who the admin is (masked email if pending) and says no email is sent. The platform console stays in phase 7.
 
 ### FR-002 — Group switcher
-- **Status:** In progress (phase 3, selected group)
+- **Status:** Done (phase 3 #18, phase 4 #19)
 - **Requested:** 2026-10-19 by Jon
 - **Description:** A group picker in the header that remembers the last group you used. The games list, New game and
   Members & invites all follow the selected group. Players in several groups can also see a combined "My games" list
@@ -288,9 +292,10 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   1. Platform admin role — **done** (migration `20261210000020_platform_admin_role.sql`).
   2. FR-001 backend: `create_group` — **done** (migration `20261210000021_create_group.sql`).
   3. FR-002 core: selected-group state replacing `me.groups[0]` — **done** (#18).
-  4. FR-002 UI: header switcher and "My games" — in review.
+  4. FR-002 UI: header switcher and "My games" — **done** (#19).
+  4a. FR-001 UI: Create group form — in review (brought forward from step 7).
   5. FR-013 update: per-group log access for group and platform admins.
   6. FR-003: group-aware game links.
-  7. FR-001 UI and platform console.
+  7. Platform console.
 - **Notes:** Before rollout beyond the first group: FR-005 (sign-in CAPTCHA), cross-group isolation tests in every phase,
   and the privacy policy and FAQ updates.
