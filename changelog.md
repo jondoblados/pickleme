@@ -2,6 +2,16 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — FR-023 platform admin role (multiple groups, phase 1)
+
+Database-only change; no visible change in the app. The migration and seed are live in production (2026-12-10).
+
+### Added
+- **Platform admin role.** Table `private.platform_admins` (RLS on, no direct access for `anon` or `authenticated`),
+  check `private.is_platform_admin()` and app call `public.am_i_platform_admin()` (signed-in users only).
+- Migration `20261210000020_platform_admin_role.sql`; rollout file `supabase/rollout/fr023_seed_platform_admin.sql`
+  (adds Jon as the first platform admin); tests `supabase/tests/platform_admin_role.sql` (13/13 pass).
+
 ## [0.15.0] — 2026-12-01 — FR-022 official NEA/MSS weather forecasts
 
 ### Added
