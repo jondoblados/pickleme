@@ -23,7 +23,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
 | FR-010 | Admins can delete cancelled games | Implemented (v0.6.0) | 2026-10-23 | 2026-10-23 |
 | FR-011 | Admins can rename the group | Implemented (v0.7.0) | 2026-10-23 | 2026-10-23 |
 | FR-012 | WhatsApp roster image sharing | Implemented | 2026-10-24 | 2026-10-25 |
-| FR-013 | Admin-only activity log | Implemented | 2026-10-26 | 2026-10-26 |
+| FR-013 | Admin-only activity log | Implemented (platform admin access in review) | 2026-10-26 | 2026-10-26 |
 | FR-014 | 6-digit sign-in code in the sign-in email | Implemented (v0.8.0, live) | 2026-10-27 | 2026-10-27 |
 | FR-015 | Admins see unconfirmed sign-ups and resend confirmation | Implemented (v0.9.0, live) | 2026-10-27 | 2026-10-27 |
 | FR-016 | Optional profile photos, visible to group members only | In progress (v0.10.0) | 2026-10-27 | — |
@@ -155,7 +155,15 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   available places and an empty waitlist. It was labelled Test preview, not connected to live roster data or app code.
 
 ### FR-013 — Admin-only activity log
-- **Status:** Implemented (PR #4, merged 2026-10-26).
+- **Status:** Implemented (PR #4, merged 2026-10-26). Platform admin access (multiple groups, phase 5) in review.
+- **Phase 5 (multiple groups, 2026-12-10):** group admins still see only the log of a group they administer, the selected
+  group in the header. Platform admins also get the Activity log tab for the selected group, and the server lets them read
+  any one group's log (migration `20261210000023_platform_log_access.sql`). Their view is read-only, with CSV export
+  hidden, and a banner explains it. When a platform admin who isn't that group's admin opens it, the group's log gets a
+  **Platform admin viewed log** entry (at most one per platform admin and group every 30 minutes, so filters and paging
+  don't flood it). A platform admin who is that group's admin is treated as a group admin and isn't recorded. Switching
+  groups resets the log view and keeps platform admins on the Activity log. The privacy policy and FAQ say the operator
+  can read any group's log. Until the platform console (step 7), platform admins can only pick groups they belong to.
 - **Fix (v0.9.1):** group-link joins now record the joiner's name (the invite is redeemed after the first name is saved; `set_display_name` fills earlier unnamed rows by user ID). The log labels self actions, member actions and system actions; waitlist promotions are system actions with `triggered_by`. Existing rows repaired by user ID with the current profile name, marked as such.
 - **Requested:** 2026-10-26 by Jon
 - **Description:** An admin-only Activity log screen showing player joins, withdrawals and organiser removals, plus
@@ -294,7 +302,7 @@ Status key: **Requested** · **In progress** · **Implemented** · **Declined**
   3. FR-002 core: selected-group state replacing `me.groups[0]` — **done** (#18).
   4. FR-002 UI: header switcher and "My games" — **done** (#19).
   4a. FR-001 UI: Create group form — in review (brought forward from step 7).
-  5. FR-013 update: per-group log access for group and platform admins.
+  5. FR-013 update: per-group log access for group and platform admins — in review.
   6. FR-003: group-aware game links.
   7. Platform console.
 - **Notes:** Before rollout beyond the first group: FR-005 (sign-in CAPTCHA), cross-group isolation tests in every phase,

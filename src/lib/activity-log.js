@@ -10,7 +10,7 @@ export const activityLabels = Object.freeze({
   weather_venue_set: 'Set weather venue', weather_venue_removed: 'Turned off weather venue',
   weather_source_set: 'Changed weather source', weather_area_set: 'Set weather forecast area',
   fee_changed: 'Changed court fee', slot_confirmed: 'Confirmed slot',
-  group_created: 'Created group'
+  group_created: 'Created group', platform_log_viewed: 'Platform admin viewed log'
 })
 export function activityLabel(action) { return activityLabels[action] ?? action }
 /** Affected player: snapshot name, else the masked email recorded for unconfirmed sign-ups. */

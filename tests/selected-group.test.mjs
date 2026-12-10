@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, SELECTED_GROUP_PREFIX }
+import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, gamesInGroup, routeAfterSwitch, gamesForScope, defaultGamesScope, canViewActivityLog, isPlatformLogView, SELECTED_GROUP_PREFIX }
   from '../src/lib/selected-group.js'
 
 const A = { id: '11111111-1111-4111-8111-111111111111', name: 'Alpha', role: 'player' }
@@ -62,4 +62,17 @@ test('My games shows every group only for members of several groups', () => {
 test('My games is the default only for members of several groups', () => {
   assert.equal(defaultGamesScope(2), 'all'); assert.equal(defaultGamesScope(5), 'all')
   assert.equal(defaultGamesScope(1), 'group'); assert.equal(defaultGamesScope(0), 'group')
+})
+
+test('FR-013 phase 5: platform admins see the log tab and stay on the log when switching', () => {
+  const admin = { role: 'admin' }, player = { role: 'player' }, organiser = { role: 'organiser' }
+  assert.equal(canViewActivityLog(admin), true); assert.equal(canViewActivityLog(player), false)
+  assert.equal(canViewActivityLog(organiser), false); assert.equal(canViewActivityLog(null, true), false)
+  assert.equal(canViewActivityLog(player, true), true); assert.equal(canViewActivityLog(player, null), false)
+  assert.equal(isPlatformLogView(player, true), true); assert.equal(isPlatformLogView(admin, true), false)
+  assert.equal(isPlatformLogView(player, false), false); assert.equal(isPlatformLogView(undefined, true), false)
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, player, true), { name: 'activity' })
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, player, false), { name: 'home' })
+  assert.deepEqual(routeAfterSwitch({ name: 'activity' }, null, true), { name: 'home' })
+  assert.deepEqual(routeAfterSwitch({ name: 'game', gameId: 'x' }, admin, true), { name: 'home' })
 })

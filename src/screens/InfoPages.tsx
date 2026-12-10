@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const PRIVACY_CONTACT = 'jon@doblados.net'
-export const POLICY_UPDATED = '1 December 2026'
+export const POLICY_UPDATED = '10 December 2026'
 
 type Nav = (view: 'privacy' | 'faq') => void
 
@@ -96,7 +96,9 @@ export function PrivacyPolicy({ onNav }: { onNav: Nav }) {
         including WhatsApp messages and roster images. The PayNow name and number are shown only to organisers, admins and players who owe a share.
         A mobile number you enter to confirm your slot is visible only to that group's organisers and admins, never to other players, and never
         appears in shared messages or images. PickleMe doesn't take payments; you pay in your own banking app.</p>
-      <p>The group activity log is visible only to that group's admins, who can export it as a spreadsheet (CSV) file; once exported, that file is their responsibility.</p>
+      <p>The group activity log is visible to that group's admins, who can export it as a spreadsheet (CSV) file; once exported, that file is their responsibility.
+        The PickleMe operator (platform admin) can also read any one group's log in the app, read-only and without exporting it, for support and oversight.
+        Each such visit is recorded in that group's log as <b>Platform admin viewed log</b>, so the group's admins can see it.</p>
       <p>Your full email address is not shown to other players, organisers or admins anywhere in the app. Only the operator can see it,
         through the back-end systems used to run PickleMe, and only to operate and support the service.</p>
       <p>One exception, for admins only: if you asked for a sign-in email from one of a group's game or invite links but haven't confirmed it yet,
@@ -339,11 +341,13 @@ export function Faq({ onNav }: { onNav: Nav }) {
           Waitlisted players appear in their own section, and open places are shown as numbered circles.</p>
       </Q>
       <Q q="What is the Activity log?">
-        <p>Admins only. The <b>Activity log</b> tab lists what happened in your group: who joined the group or a game, withdrew or was removed, game edits,
+        <p>Group admins only (and the PickleMe operator, below). The <b>Activity log</b> tab lists what happened in your group: who joined the group or a game, withdrew or was removed, game edits,
           status and role changes, invite links and resent confirmation emails. Filter by date, game, person or action, open <b>View details</b> for
           before-and-after values, or download it as a CSV file. Names are shown as they were at the time. <b>(self)</b> means the person did it themselves, such as
           joining from a group link; <b>System</b> means it happened automatically, such as a waitlist promotion, with the person whose action
           triggered it. A few early group-link joins show the person's current name, marked <b>(current name)</b>.</p>
+        <p>The PickleMe operator (platform admin) can read your group's log for support and oversight. They can't change anything
+          from it or export it, and each visit appears in the log as <b>Platform admin viewed log</b> (at most once every 30 minutes).</p>
       </Q>
       <Q q="Someone says they can't confirm their email. What can I do?">
         <p>Admins: go to <b>Members & invites</b>. If they started signing in from one of your group's game or invite links, they appear under

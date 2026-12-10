@@ -96,6 +96,8 @@ jobs:
         run: psql -X -f supabase/tests/rename_group.sql 2>&1 | tee /tmp/fr011.log; grep -q 'passed=16 failed=0' /tmp/fr011.log
       - name: FR-001 create group
         run: psql -X -f supabase/tests/create_group.sql 2>&1 | tee /tmp/fr001.log; grep -q 'passed=27 failed=0' /tmp/fr001.log
+      - name: FR-013 phase 5 platform log access
+        run: psql -X -f supabase/tests/platform_log_access.sql 2>&1 | tee /tmp/fr013p5.log; grep -q 'passed=21 failed=0' /tmp/fr013p5.log
   build:
     runs-on: ubuntu-latest
     steps:
