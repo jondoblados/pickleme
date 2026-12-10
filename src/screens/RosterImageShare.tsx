@@ -54,7 +54,7 @@ export function RosterImageShare({ gameId }: { gameId: string }) {
       const file = new File([blob], `pickleme-roster-${d.game.id}.png`, { type: 'image/png' })
       const url = URL.createObjectURL(file); imageUrl.current = url
       const link = `${APP_URL}?game=${d.game.id}`
-      const caption = `${title}\n${cancelNote ? `${cancelNote}\n` : ''}${date}\n${time}\n${d.game.location}\n${costLine ? `${costLine}\n` : ''}Playing: ${playing.length}/${d.game.capacity} · Waitlist: ${waitlist.length}\nSnapshot: ${snapshot}\n\nLatest list, join or withdraw:\n${link}\n\nThis image is a snapshot and does not update.`
+      const caption = `${title}\nGroup: ${d.group.name}\n${cancelNote ? `${cancelNote}\n` : ''}${date}\n${time}\n${d.game.location}\n${costLine ? `${costLine}\n` : ''}Playing: ${playing.length}/${d.game.capacity} · Waitlist: ${waitlist.length}\nSnapshot: ${snapshot}\n\nLatest list, join or withdraw:\n${link}\n\nThis image is a snapshot and does not update.`
       setPrepared({ file, url, caption, snapshot })
     } catch (e) {
       if (request.current === id) setError(e instanceof Error ? e.message : friendlyError(e))

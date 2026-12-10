@@ -10,3 +10,6 @@ export function defaultGamesScope(groupCount: number): GamesScope
 export function gamesForScope<T extends { group_id: string }>(games: T[] | null | undefined, scope: GamesScope, groupId: string | null | undefined, groupCount: number): T[]
 export function canViewActivityLog(group: { role: string } | null | undefined, platformAdmin?: boolean | null): boolean
 export function isPlatformLogView(group: { role: string } | null | undefined, platformAdmin?: boolean | null): boolean
+export function linkSwitchNotice(groups: { id: string; name: string }[] | null | undefined, previousId: string | null | undefined, gameGroupId: string | null | undefined, justJoinedId?: string | null): string | null
+export function inviteWelcome(alreadyMember: boolean, groupName: string | null | undefined): string
+export function joinedFromLinkMessage(status: string, position: number, groupName: string | null | undefined): string

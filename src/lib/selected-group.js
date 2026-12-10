@@ -61,3 +61,27 @@ export function canViewActivityLog(group, platformAdmin = false) {
 export function isPlatformLogView(group, platformAdmin = false) {
   return !!group && group.role !== 'admin' && platformAdmin === true
 }
+
+// FR-003: group-aware invites and game links.
+/**
+ * The note to show when opening a game link changes the group the app shows, or null when nothing changed for the user:
+ * same group, only one group, a group they're not in (yet), or a group they've just joined from this link.
+ */
+export function linkSwitchNotice(groups, previousId, gameGroupId, justJoinedId = null) {
+  if (!Array.isArray(groups) || groups.length < 2 || !gameGroupId || gameGroupId === previousId) return null
+  if (gameGroupId === justJoinedId) return null
+  const g = groups.find(x => x.id === gameGroupId)
+  return g ? `Now showing ${g.name}, this game's group.` : null
+}
+
+/** Toast after redeeming a group invite. */
+export function inviteWelcome(alreadyMember, groupName) {
+  const name = groupName || 'the group'
+  return alreadyMember ? `You're already in ${name}. Showing its games.` : `Welcome — you've joined ${name}.`
+}
+
+/** Toast after joining a game from a link to a group you weren't in. */
+export function joinedFromLinkMessage(status, position, groupName) {
+  const place = status === 'playing' ? `you're playing, #${position}` : `you're on the waitlist, #${position}`
+  return groupName ? `You've joined ${groupName} — ${place}.` : `${place[0].toUpperCase()}${place.slice(1)}.`
+}

@@ -20,6 +20,7 @@ export function shareMessage(d: GameDetail, url: string) {
     // FR-019: a cancelled game's message leads with the organiser's note instead of sign-up instructions.
     return [
       `🏓 CANCELLED: ${d.game.title}`,
+      `Group: ${d.group.name}`, // FR-003: links from several groups stay clear
       '',
       `Date: ${fmtDay(d.game.starts_at, tz)}`,
       `Time: ${fmtRange(d.game.starts_at, d.game.ends_at, tz)}`,
@@ -32,6 +33,7 @@ export function shareMessage(d: GameDetail, url: string) {
   }
   return [
     `🏓 ${d.game.title}`,
+    `Group: ${d.group.name}`,
     '',
     `Date: ${fmtDay(d.game.starts_at, tz)}`,
     `Time: ${fmtRange(d.game.starts_at, d.game.ends_at, tz)}`,
