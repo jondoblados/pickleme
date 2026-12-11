@@ -20,4 +20,5 @@ jobs:
       - run: node --test tests/selected-group.test.mjs
       - run: node --test tests/new-group.test.mjs
       - run: node --test tests/platform-console.test.mjs
+      - run: node --test tests/session.test.mjs
       - run: npm run build

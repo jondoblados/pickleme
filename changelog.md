@@ -2,6 +2,23 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — Per-device sign-out and lost-session handling
+
+App change only, no database change.
+
+### Fixed
+- **"permission denied for function list_games" after being signed out elsewhere.** Signing out on one device (or
+  switching accounts there) ended the account's sessions on every device. Other devices kept showing the app and sent
+  requests without a sign-in until you signed out and back in. PickleMe now notices when its session has gone, signs
+  out on that device and shows "You were signed out, possibly from another device." on the sign-in screen. This also
+  works when the page is reopened later, and when the auth library can't sign out a session that's already dead.
+
+### Changed
+- **Sign out** on the tab with your name now ends the session on that device only.
+- New **Sign out on all devices** option on the same tab, with a confirmation step, ends every session for the account.
+- Privacy policy and FAQ explain the two options.
+- Helpers in `src/lib/session.js`; tests `tests/session.test.mjs` (4/4, 102 unit tests in total), added to the FR-012 workflow.
+
 ## [Unreleased] — Row-level security on private tables
 
 Database-only hardening. No change for players, organisers or admins. Applied to production on 2026-12-11.
