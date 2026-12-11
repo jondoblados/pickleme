@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Session } from '@supabase/supabase-js'
+import { isAuthSessionMissingError, type Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import { PENDING_KEY } from './lib/otp.js'
 import { selectedGroupKey, readSelectedGroup, resolveSelectedGroup, groupForRoute, routeAfterSwitch, canViewActivityLog, isPlatformLogView, linkSwitchNotice, inviteWelcome, defaultGamesScope, gamesScopeKey, readGamesScope, type GamesScope } from './lib/selected-group.js'
 import { api, isOrganiser, type Me } from './lib/api'
-import { endDeletedSession, isDeletedAccount, friendlyError } from './lib/errors'
+import { endDeletedSession, isDeletedAccount, friendlyError, clearStoredSession } from './lib/errors'
+import { isLostSessionError, signOutScope, SESSION_ENDED_FLAG } from './lib/session.js'
+import { SignOutOptions } from './components/SignOutOptions'
 import { isInfoView, isInviteToken, parseRoute, routeToSearch, withView, type Route } from './lib/route'
 import { ToastProvider, Spinner, Notice, useToast } from './components/ui'
 import { SignIn } from './screens/SignIn'
@@ -32,16 +34,29 @@ function Root() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [search, setSearch] = useState(window.location.search)
   const [hashError] = useState(readHashError)
+  // A session found dead at startup; ignore late auth events that still carry it.
+  const deadToken = useRef<string | null>(null)
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       if (data.session) {
         const { error } = await supabase.auth.getUser()
         const status = (error as { status?: number } | null)?.status
-        if (error && (status === 401 || status === 403 || isDeletedAccount(error.message))) { endDeletedSession(); setSession(null); return }
+        // The auth library reports a session removed on the server as "session missing" and clears it itself.
+        const gone = !!error && (status === 401 || status === 403 || isAuthSessionMissingError(error))
+        if (error && (isDeletedAccount(error.message) || gone)) deadToken.current = data.session.access_token
+        if (error && isDeletedAccount(error.message)) { endDeletedSession(); setSession(null); return }
+        // Signed out elsewhere (for example "Sign out on all devices"): the stored session is no longer valid.
+        if (gone) {
+          try { sessionStorage.setItem(SESSION_ENDED_FLAG, '1') } catch { /* private mode */ }
+          const { error: outError } = await supabase.auth.signOut({ scope: 'local' })
+          if (outError) clearStoredSession()
+          setSession(null); return
+        }
       }
       setSession(data.session)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      if (s && s.access_token === deadToken.current) return
       if (s) { try { localStorage.removeItem(PENDING_KEY) } catch { /* private mode */ } }
       setSession(s)
       if (s && window.location.hash.includes('access_token')) history.replaceState(null, '', window.location.pathname + window.location.search)
@@ -156,7 +171,14 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     if (note) toast(note)
   },[gameGroupId, savedGroupId, me, selectGroup, toast])
   const go = useCallback((r: Route) => setUrl(routeToSearch(r)), [setUrl])
-  const signOut = async () => { await supabase.auth.signOut(); setUrl('', true) }
+  // Sign out ends this device's session only; Profile also offers every device.
+  const signOutWith = async (everywhere: boolean): Promise<string | null> => {
+    const { error } = await supabase.auth.signOut({ scope: signOutScope(everywhere) })
+    if (error && everywhere && !isLostSessionError(error.message)) return "Couldn't sign out your other devices. Check your connection and try again."
+    if (error) { clearStoredSession(); window.location.replace(window.location.pathname); return null }
+    setUrl('', true); return null
+  }
+  const signOut = () => { void signOutWith(false) }
   if (error) return <Shell me={null} go={go} signOut={signOut}><Notice tone="error">{error}</Notice><button className="btn" onClick={loadMe}>Try again</button></Shell>
   if (!me) return <div className="page center"><Spinner /></div>
   if (!me.display_name && route.name !== 'privacy' && route.name !== 'faq') {
@@ -199,7 +221,7 @@ function SignedIn({ session, search, setUrl }: { session: Session; search: strin
     <ProfilePhoto userId={me.user_id} name={me.display_name} path={me.avatar_path ?? null} onChanged={loadMe} />
     <ProfileForm initial={me.display_name ?? ''} email={session.user.email ?? ''} submitLabel="Save name" onSaved={async () => { await loadMe(); toast('Name updated.') }} />
     {platformAdmin && <PlatformAdminCard onCreate={() => go({ name: 'new-group' })} onConsole={() => go({ name: 'platform' })} />}
-    <button className="btn btn-ghost" onClick={signOut}>Sign out</button></section>
+    <SignOutOptions onSignOut={signOutWith} /></section>
   else body = <Home key={group.id} group={group} groupCount={me.groups.length}
     scope={gamesScope ?? defaultGamesScope(me.groups.length)} onScope={setGamesScope} go={go} />
   const switchGroup = (id: string) => {

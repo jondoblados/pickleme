@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase, APP_URL } from '../lib/supabase'
 import { friendlyError, DELETED_ACCOUNT_FLAG } from '../lib/errors'
+import { SESSION_ENDED_FLAG, SESSION_ENDED_MESSAGE } from '../lib/session.js'
 import { safeNext } from '../lib/route'
 import { Notice } from '../components/ui'
 import { Wordmark } from '../components/Wordmark'
@@ -40,6 +41,10 @@ export function SignIn({ search, initialError, footer }: { search: string; initi
       if (sessionStorage.getItem(DELETED_ACCOUNT_FLAG)) {
         sessionStorage.removeItem(DELETED_ACCOUNT_FLAG)
         return 'Your previous sign-in was for an account that no longer exists. Enter your email to sign in again.'
+      }
+      if (sessionStorage.getItem(SESSION_ENDED_FLAG)) {
+        sessionStorage.removeItem(SESSION_ENDED_FLAG)
+        return SESSION_ENDED_MESSAGE
       }
     } catch { /* private mode */ }
     return initialError

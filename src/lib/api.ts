@@ -1,5 +1,7 @@
 import type { PlatformGroup } from './platform-console.js'
 import { supabase } from './supabase'
+import { isLostSessionError } from './session.js'
+import { checkLostSession } from './errors'
 import type { WeatherResponse } from './weather-core.js'
 import type { AreaMethod, NeaArea } from './nea-areas.js'
 import type { Cancellation, CancelReasonCode } from './cancel-reasons.js'
@@ -92,7 +94,10 @@ export interface GameLinkJoin { user_id: string; name: string; avatar_path?: str
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args)
-  if (error) throw error
+  if (error) {
+    if (isLostSessionError(error.message)) void checkLostSession()
+    throw error
+  }
   return data as T
 }
 

@@ -137,7 +137,8 @@ export function PrivacyPolicy({ onNav }: { onNav: Nav }) {
         For organisers who collect court fees, it remembers your own PayNow number on that device to pre-fill the next game, and it remembers
         which fee-change notices you've dismissed.
         We don't use analytics, advertising trackers or advertising cookies.</p>
-      <p>Signing out ends your session on that device. Clearing your browser data also removes it, but doesn't delete your PickleMe account.</p>
+      <p>Signing out ends your session on that device. <b>Sign out on all devices</b> (in the tab with your name) ends your sessions on every device.
+        Clearing your browser data also removes the session, but doesn't delete your PickleMe account.</p>
 
       <h2>8. How long we keep information</h2>
       <ul>
@@ -386,7 +387,10 @@ export function Faq({ onNav }: { onNav: Nav }) {
           Location and camera details are removed before it's uploaded. Remove it any time from the tab with your name.</p>
       </Q>
       <Q q="How do I sign out or delete my account?">
-        <p>Sign out from the tab with your name. To close your account and delete your information, email <Mail />.</p>
+        <p>Sign out from the tab with your name. <b>Sign out</b> ends your session on that device only, so you stay signed in on your other phones and computers.
+          To end every session, for example after using a shared or lost device, choose <b>Sign out on all devices</b>.
+          If you're signed out on another device, PickleMe takes you back to the sign-in screen the next time you use it there.</p>
+        <p>To close your account and delete your information, email <Mail />.</p>
       </Q>
       <Q q="Where can I read the full privacy policy?">
         <p>See our <a href="?view=privacy" onClick={e => { e.preventDefault(); onNav('privacy') }}>Privacy Policy</a>.</p>

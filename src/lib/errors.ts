@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { isLostSessionError, NO_ACCESS_MESSAGE, SESSION_ENDED_FLAG } from './session.js'
 const MESSAGES: Record<string, string> = {
   not_signed_in: 'Please sign in again.',
   account_not_found: 'This account no longer exists. Please sign in again with your email.',
@@ -74,6 +75,7 @@ export function friendlyError(e: unknown): string {
   const raw = (e && typeof e === 'object' && 'message' in e) ? String((e as { message: unknown }).message) : String(e)
   if (isDeletedAccount(raw)) { endDeletedSession(); return MESSAGES.account_not_found }
   if (MESSAGES[raw]) return MESSAGES[raw]
+  if (isLostSessionError(raw)) { void checkLostSession(); return NO_ACCESS_MESSAGE }
   if (/failed to fetch|network/i.test(raw)) return 'Connection problem — check your internet and try again. Nothing was changed.'
   if (/email rate limit/i.test(raw)) return 'PickleMe has reached its sign-in email limit for now. Please try again in about an hour, or ask an organiser.'
   if (/for security purposes|after \d+ seconds/i.test(raw)) return 'Please wait a minute before requesting another link.'
@@ -90,5 +92,40 @@ export function isDeletedAccount(raw: string) {
 }
 export function endDeletedSession() {
   try { sessionStorage.setItem(DELETED_ACCOUNT_FLAG, '1') } catch { /* private mode */ }
-  void supabase.auth.signOut({ scope: 'local' })
+  void endSessionHere()
+}
+
+// A browser can also lose its session without noticing, for example after "Sign out on all devices"
+// on another phone or computer. Requests then reach the server without a sign-in and are refused.
+// Confirm the session is really gone, then sign out on this device and explain on the sign-in screen.
+let checkingSession = false
+export async function checkLostSession() {
+  if (checkingSession) return
+  checkingSession = true
+  try {
+    const { data } = await supabase.auth.getSession()
+    let lost = !data.session
+    if (!lost) {
+      const { error } = await supabase.auth.getUser()
+      const status = (error as { status?: number } | null)?.status
+      lost = !!error && (status === 401 || status === 403)
+    }
+    if (!lost) return
+    try { sessionStorage.setItem(SESSION_ENDED_FLAG, '1') } catch { /* private mode */ }
+    await endSessionHere()
+  } finally { checkingSession = false }
+}
+
+// Sign out on this device. If the library can't (its session is already dead on the server, so it
+// returns an error and keeps the stored tokens), clear the stored sign-in ourselves and reload.
+export async function endSessionHere() {
+  const { error } = await supabase.auth.signOut({ scope: 'local' })
+  if (!error) return
+  clearStoredSession()
+  window.location.replace(window.location.pathname)
+}
+export function clearStoredSession() {
+  const key = (supabase.auth as unknown as { storageKey?: string }).storageKey
+  if (!key) return
+  for (const k of [key, `${key}-user`, `${key}-code-verifier`]) { try { localStorage.removeItem(k) } catch { /* private mode */ } }
 }
