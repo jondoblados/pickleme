@@ -2,6 +2,15 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — New address in emails and README
+
+PickleMe moved to `https://pickleme.app/` on 2026-12-31. Text change only, no app or database change.
+
+### Changed
+- The footers of both sign-in emails show `pickleme.app`. Supabase keeps its own copy, so paste
+  `supabase/templates/magic_link.html` and `confirm_signup.html` into the dashboard for this to take effect.
+- README lists the new live address and Supabase URL settings.
+
 ## [Unreleased] — Ready for pickleme.app
 
 App and deploy change only, no database change. Players see no difference until the domain is switched on.
