@@ -8,7 +8,7 @@ const URL = Deno.env.get('SUPABASE_URL')!
 const ANON = Deno.env.get('SUPABASE_ANON_KEY')!
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const APP_URL = Deno.env.get('APP_URL') ?? 'https://jon.doblados.net/pickleme/'
-const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://jon.doblados.net').split(',').map(s => s.trim())
+const ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://jon.doblados.net,https://pickleme.app').split(',').map(s => s.trim())
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function cors(req: Request): Record<string, string> {
