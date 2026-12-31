@@ -1,6 +1,6 @@
 <!-- Supabase Auth → Email Templates → "Magic Link".
      Subject: Your PickleMe sign-in link
-     The link opens PickleMe (jon.doblados.net/pickleme); the app then verifies the token with Supabase. -->
+     The link opens PickleMe (pickleme.app); the app then verifies the token with Supabase. -->
 <!doctype html><html><body style="margin:0;background:#f5f2ea">
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#15211b">
   <div style="background:#14382b;color:#ffffff;border-radius:14px;padding:22px 24px">
@@ -15,5 +15,5 @@
   </div>
   <p style="margin:18px 0 6px;font-size:13px;color:#5a675f">Or tap the button:</p>
   <p style="margin:0 0 22px"><a href="{{ .RedirectTo }}&auth=confirm&token_hash={{ .TokenHash }}&type=email" style="background:#14382b;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold;display:inline-block">Sign in to PickleMe</a></p>
-  <p style="margin:16px 0 0;font-size:12px;color:#5a675f">The code and link work once and expire in 1 hour. If you didn't ask to sign in, you can ignore this email.<br>PickleMe · pickleball game sign-ups · jon.doblados.net/pickleme</p>
+  <p style="margin:16px 0 0;font-size:12px;color:#5a675f">The code and link work once and expire in 1 hour. If you didn't ask to sign in, you can ignore this email.<br>PickleMe · pickleball game sign-ups · pickleme.app</p>
 </div></body></html>

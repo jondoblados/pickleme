@@ -3,7 +3,7 @@
 Pickleball game sign-ups that replace the WhatsApp copy-and-paste list: a player cap, a first-come-first-served waitlist,
 and automatic promotion when someone withdraws.
 
-- Live site: https://jon.doblados.net/pickleme/
+- Live site: https://pickleme.app/ (links to the old address, `https://jon.doblados.net/pickleme/`, forward here)
 - Frontend: React + TypeScript + Vite, hosted on GitHub Pages (this repo, deployed by `.github/workflows/deploy.yml`)
 - Backend: Supabase project `pickleme` (`bzxkbulljurizjrpixdm`, Singapore) — Auth (email magic links), Postgres with RLS, Realtime
 
@@ -13,7 +13,7 @@ and automatic promotion when someone withdraws.
 - All writes go through Postgres functions (`join_game`, `withdraw_game`, `remove_registration`, `create_game`, …) that lock the
   game row, so the queue order is decided by the database. Positions 1–capacity are playing; the rest are the waitlist.
 - Tables are read-only to clients and protected by Row Level Security; only group members can see rosters, and emails are never exposed.
-- URLs are query-based (`?game=<id>`, `?invite=<token>`, `?view=members`) so everything resolves to `/pickleme/index.html`.
+- URLs are query-based (`?game=<id>`, `?invite=<token>`, `?view=members`) so everything resolves to `index.html` at the site root.
 
 ## Repository layout
 
@@ -39,6 +39,6 @@ The Supabase URL and publishable key in `.env` are public by design (protected b
 
 ## Supabase Auth settings (dashboard)
 
-- Authentication → URL Configuration: Site URL `https://jon.doblados.net/pickleme/`; Redirect URLs `https://jon.doblados.net/pickleme/**` and `http://localhost:5173/pickleme/**`
+- Authentication → URL Configuration: Site URL `https://pickleme.app/`; Redirect URLs `https://pickleme.app/**`, `http://localhost:5173/pickleme/**` and, until the end of January 2027, `https://jon.doblados.net/pickleme/**`
 - Authentication → Emails → SMTP: Resend (`smtp.resend.com`, port 465, user `resend`, password = Resend API key)
 - Authentication → Email Templates: paste `supabase/templates/magic_link.html` into **Magic Link** and `supabase/templates/confirm_signup.html` into **Confirm signup**
