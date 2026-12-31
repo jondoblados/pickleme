@@ -2,6 +2,17 @@
 
 All notable work on PickleMe, newest first. Phases refer to the PickleMe Implementation Plan (18 Oct 2026).
 
+## [Unreleased] — Ready for pickleme.app
+
+App and deploy change only, no database change. Players see no difference until the domain is switched on.
+
+### Changed
+- The production build uses relative asset paths and works out its own address, so one build runs at both
+  `jon.doblados.net/pickleme/` and `pickleme.app/`. Game, invite and sign-in links use whichever address is open.
+- Unknown paths now go to the app root with the query string kept (`public/404.html`), instead of loading a copy of the app.
+- `admin-resend-verification` accepts requests from `https://pickleme.app` as well as the current site (needs redeploying).
+- Cutover steps are in `docs/pickleme-app-migration.md`.
+
 ## [Unreleased] — Per-device sign-out and lost-session handling
 
 App change only, no database change.

@@ -9,5 +9,5 @@ export const supabase = createClient(url, key, {
   auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 })
 
-/** Absolute URL of the app root, e.g. https://jon.doblados.net/pickleme/ */
-export const APP_URL = new URL(import.meta.env.BASE_URL, window.location.origin).toString()
+/** Absolute URL of the app root, wherever it is served: https://jon.doblados.net/pickleme/ or https://pickleme.app/ */
+export const APP_URL = new URL(import.meta.env.BASE_URL, window.location.href).toString()

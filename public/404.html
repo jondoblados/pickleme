@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>PickleMe</title>
+    <script>
+      // Every PickleMe screen lives on the app root as a query string, so keep the query and drop the unknown path.
+      // On pickleme.app the root is /, including for old-style /pickleme/ links. Elsewhere it is /pickleme/.
+      var onApp = /(^|\.)pickleme\.app$/.test(location.hostname)
+      location.replace((onApp ? '/' : '/pickleme/') + location.search + location.hash)
+    </script>
+  </head>
+  <body>
+    <noscript>PickleMe needs JavaScript to run.</noscript>
+  </body>
+</html>
